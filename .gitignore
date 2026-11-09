@@ -25,3 +25,6 @@ Data.iso
 # --- OS cruft ---
 Thumbs.db
 .DS_Store
+
+# --- Local page backups made while editing ---
+.backups/

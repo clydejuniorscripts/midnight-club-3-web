@@ -73,10 +73,43 @@ def apply_state(s):
     PAD.update()
 
 # ---- video capture ----
+import ctypes
+from ctypes import wintypes
+_u32 = ctypes.windll.user32; _k32 = ctypes.windll.kernel32
+
+def find_game_hwnd():
+    """The visible top-level window whose title contains WINDOW_NAME *and* that belongs to PCSX2.
+    Matching the title alone also catches other windows with the same words (e.g. a File Explorer
+    folder named after the game), which would then be streamed to players instead of the game."""
+    found = []
+    @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    def cb(hwnd, _):
+        if not _u32.IsWindowVisible(hwnd): return True
+        n = _u32.GetWindowTextLengthW(hwnd)
+        if n <= 0: return True
+        title = ctypes.create_unicode_buffer(n + 1); _u32.GetWindowTextW(hwnd, title, n + 1)
+        if WINDOW_NAME not in title.value: return True
+        pid = wintypes.DWORD(); _u32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+        h = _k32.OpenProcess(0x1000, False, pid.value)          # PROCESS_QUERY_LIMITED_INFORMATION
+        if h:
+            try:
+                size = wintypes.DWORD(1024); path = ctypes.create_unicode_buffer(1024)
+                if _k32.QueryFullProcessImageNameW(h, 0, path, ctypes.byref(size)) and \
+                        os.path.basename(path.value).lower().startswith("pcsx2"):
+                    found.append(hwnd); return False
+            finally:
+                _k32.CloseHandle(h)
+        return True
+    _u32.EnumWindows(cb, 0)
+    return found[0] if found else None
+
 def start_capture():
     while True:
         try:
-            cap = WindowsCapture(cursor_capture=False, draw_border=False, window_name=WINDOW_NAME)
+            hwnd = find_game_hwnd()
+            if hwnd is None:                       # PCSX2 isn't showing the game yet: capture nothing
+                latest["ok"] = False; time.sleep(2); continue
+            cap = WindowsCapture(cursor_capture=False, draw_border=False, window_hwnd=hwnd)
             @cap.event
             def on_frame_arrived(frame, capture_control):
                 now = time.time()
@@ -184,7 +217,8 @@ async def ws_input(request):
 async def status(request):
     return web.json_response({"title": latest["title"], "size": latest["size"],
                               "ok": latest["ok"], "err": latest["err"],
-                              "has_frame": latest["jpeg"] is not None, "quality": SET})
+                              "has_frame": latest["jpeg"] is not None, "quality": SET,
+                              "players": _players["n"]})
 
 async def quality(request):
     lvl = request.query.get("level", "")
