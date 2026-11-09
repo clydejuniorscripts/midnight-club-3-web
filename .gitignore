@@ -1,0 +1,27 @@
+# --- Python ---
+venv/
+__pycache__/
+*.pyc
+
+# --- Big binaries / tools (download separately, don't commit) ---
+cloudflared.exe
+
+# --- Logs & scratch ---
+*.log
+_test_frame.jpg
+assets/gen/
+
+# --- Secrets / local deploy config ---
+.cloudflared/
+*credentials*.json
+
+# --- Game files: NEVER commit. Bring your own legally-owned game. ---
+*.iso
+*.xbe
+*.bin
+*.dat
+Data.iso
+
+# --- OS cruft ---
+Thumbs.db
+.DS_Store
