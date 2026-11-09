@@ -118,6 +118,18 @@
   .s3 b{display:block;font:400 11px var(--disp);text-transform:uppercase;margin-bottom:2px}
   .s3 span{color:var(--dim);font-size:12.5px;line-height:1.5}
 
+  /* ---------- play online hero ---------- */
+  .ohero{position:relative;overflow:hidden;background:linear-gradient(120deg,rgba(227,0,27,.22),rgba(20,80,214,.22) 70%,rgba(8,10,14,.9));border:1px solid var(--line);border-left:4px solid var(--red);padding:16px 18px;margin-bottom:14px}
+  .ohero::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 140% at 100% 0,rgba(88,224,255,.14),transparent 55%);pointer-events:none}
+  .oh-tag{display:inline-flex;align-items:center;gap:7px;font:400 10px var(--disp);text-transform:uppercase;letter-spacing:.14em;color:var(--cyan)}
+  .oh-tag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+  .ohero h3{margin:8px 0 4px;font:400 clamp(18px,2.2vw,26px) var(--disp);text-transform:uppercase;-webkit-text-stroke:.4px currentColor;color:#fff}
+  .ohero p{margin:0 0 12px;color:var(--dim);font-size:13.5px;line-height:1.6;max-width:62ch}
+  .ohero p b{color:#fff;font-weight:400}
+  .oh-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+  .oh-actions .btn{font-size:12px;padding:10px 20px}
+  .oh-meta{color:var(--dim);font-size:12px}.oh-meta b{color:var(--gold);font-weight:400}
+
   /* ---------- tabs + rows (how to play, settings) ---------- */
   .tabs{display:flex;flex-wrap:wrap;gap:2px;border-bottom:2px solid var(--acc,var(--red));margin-bottom:14px}
   .tab{font:400 10px var(--disp);text-transform:uppercase;color:#aaa;background:#0d0f13;border:1px solid #2a2a2a;border-bottom:0;padding:9px 12px;cursor:pointer}
@@ -273,7 +285,7 @@
 
 <div class="app">
   <header class="brand">
-    <div class="presents">Clyde Junior Presents<br>A Rockstar San Diego Game · Fan Project</div>
+    <div class="presents">Clyde Junior Presents<br>Fan Project</div>
     <div class="kanji">湾岸</div>
     <h1 class="wordmark">Midnight Club <span class="three">3</span></h1>
     <div class="dubbadge"><span class="dub">DUB</span><span class="edi">Edition</span></div>
@@ -294,6 +306,16 @@
     <!-- PLAY -->
     <section class="pn on" id="pn-play" aria-label="Play">
       <div class="pnhead"><h2>Play</h2><p>Your own copy of the game, running in your browser.</p></div>
+      <div class="ohero" id="ohero">
+        <span class="oh-tag">Play Online · Live</span>
+        <h3>One city. Everybody in it.</h3>
+        <p>Hit <b>Play Online</b> and you drop straight into the streets with every other driver on the server — no lobby, no waiting room. One shared San Diego, free roam, same world for all of us. Want it quiet? <b>Play</b> still runs your own career solo. Want your crew only? Set a <b>private room code</b> in Settings &rsaquo; Online and nobody else rolls up.</p>
+        <div class="oh-actions">
+          <button class="btn primary" id="playonlinebtn">Play Online</button>
+          <button class="btn" data-goto="settings" data-pane="s-online">Online settings</button>
+          <span class="oh-meta" id="oh-meta"></span>
+        </div>
+      </div>
       <div class="stage" id="stage">
         <div id="over">
           <div id="ov-idle">
@@ -451,6 +473,12 @@
           <div class="srow" id="gs-mvol-row"><span>Movie volume</span><span class="rng"><input type="range" id="gs-mvol" min="0" max="100" step="5"><b id="gs-mvol-v"></b></span></div>
           <div class="shead"><h4>Start-up</h4></div>
           <div class="srow"><span>Intro movies <small>· the two Rockstar logos always play, like on the Xbox</small></span><div class="seg" id="gs-movies"><button data-v="all">Play</button><button data-v="skip">Skip</button></div></div>
+          <div class="shead"><h4>Speed</h4></div>
+          <div class="srow"><span>Draw batching <small>· merges draw calls for more frames per second</small></span><div class="seg" id="gs-texmerge"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+          <div class="srow"><span>Experimental speed boost <small>· uniform-buffer path; help on some graphics cards</small></span><div class="seg" id="gs-cubo"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
+          <p class="fine">Leave these on the defaults unless the game runs slow or the picture looks wrong. Draw batching is on for everyone; the speed boost is still being tuned.</p>
+          <div class="shead"><h4>Troubleshooting</h4></div>
+          <div class="srow"><span>Show the game's log in its own tab <small>· paste it in the Discord if you hit a bug</small></span><input type="checkbox" class="chk" id="gs-log"></div>
           <p class="fine">Everything else is in the game's own Options menu and saves with your profile.</p>
           <div class="shead"><span></span><button class="btn sm" id="gsreset">Reset to defaults</button></div>
         </div>
@@ -481,12 +509,20 @@
         </div>
 
         <div class="pane" id="s-online">
-          <div class="shead"><h4>Online play</h4><span class="soon">Coming later</span></div>
-          <p class="dim">The game's System Link and online races need a relay server to connect players over the internet. It's being built; for now the game is single-player.</p>
-          <div class="srow off"><span>Free roam with others <small>Atlanta · Detroit · San Diego</small></span><input type="checkbox" class="chk" disabled></div>
-          <div class="srow off"><span>Your name</span><input class="sinput" placeholder="Driver name" disabled></div>
-          <div class="srow off"><span>Race invites</span><button class="btn sm" disabled>Copy invite link</button></div>
-          <div class="srow off"><span>Players per city</span><div class="seg"><button disabled>Auto</button><button disabled>8</button><button disabled>16</button><button disabled>32</button></div></div>
+          <div class="shead"><h4>The shared server</h4></div>
+          <p class="dim">Press <b style="color:#ececec;font-weight:400">Play Online</b> and you join one shared city with every other driver — free roam, no lobby. You don't have to set anything up here: leave both boxes blank and you're on the public server.</p>
+          <div class="srow"><span>You're connecting to <small>· where Play Online sends you</small></span><span class="oh-meta" id="online-status"></span></div>
+          <div class="shead"><h4>Private room <span class="soon">optional</span></h4></div>
+          <p class="fine">Pick a code and share it with your crew. Everyone who types the same code online lands in a world of their own — nobody else can roll up. Blank = the public server.</p>
+          <div class="srow"><span>Room code</span><span class="btnpair"><input class="sinput" id="gs-room" placeholder="e.g. dub-crew" maxlength="32" autocomplete="off" spellcheck="false"><button class="btn sm" id="gs-room-copy">Copy invite</button></span></div>
+          <div class="shead"><h4>Relay server <span class="soon">advanced</span></h4></div>
+          <p class="fine">The relay is the little service that passes players to each other. Leave this blank to use the one running alongside the game. Point it somewhere else — say a hosted one — with its address, like <code>wss://mc3-relay.example.workers.dev</code>.</p>
+          <div class="srow"><span>Relay address</span><input class="sinput" id="gs-relay" placeholder="ws://localhost:8090 (default)" autocomplete="off" spellcheck="false"></div>
+          <div class="shead"><h4>System Link <span class="soon">experimental</span></h4></div>
+          <p class="fine">Turns on the game's own Xbox network stack so its real System Link lobbies and races can run over the relay. It's still being built — leave it off for free roam. When it's off, Play Online uses the ghost-car path instead.</p>
+          <div class="srow"><span>Turn on System Link networking</span><input type="checkbox" class="chk" id="gs-netlink"></div>
+          <div class="srow"><span></span><span class="btnpair"><button class="btn primary sm" id="gs-online-play">Play Online</button><button class="btn sm" id="gsonlinereset">Reset online</button></span></div>
+          <p class="fine">Each driver still runs their own copy of the game, so your picture, sound and keys stay yours. These online settings go to the game on the link when you press Play Online.</p>
         </div>
 
         <div class="pane" id="s-crews">
@@ -580,7 +616,7 @@
   let KEYS=LS.get('mc3.keys',DEFKEYS);
   const PREF=LS.get('mc3.prefs',{labels:'xb'});
   // the game's own defaults (nv2a_gl.c, apu_xaudio2.c, bink_native.c): only changed values go on the game's URL
-  const GDEF={scale:'1',fill:'1',fxaa:true,sharp:50,audio:true,vol:100,mvol:100,movies:'all'};
+  const GDEF={scale:'1',fill:'1',fxaa:true,sharp:50,audio:true,vol:100,mvol:100,movies:'all',texmerge:'1',cubo:'0',log:false,relay:'',room:'',netlink:false};
   let GS=LS.get('mc3.game',GDEF);
   let capturing=null;
   function flash(msg){ const t=$('toast'); t.textContent=msg; t.hidden=false; clearTimeout(flash.t); flash.t=setTimeout(()=>t.hidden=true,2600); }
@@ -592,31 +628,45 @@
   // anywhere else the Play screen says the browser version is still in development.
   const H=location.hostname;
   const LOCAL=!H||H==='localhost'||H==='127.0.0.1'||H==='[::1]'||H.endsWith('.localhost');
-  function gameParams(){ const p=new URLSearchParams();
+  function gameParams(online){ const p=new URLSearchParams();
     if(GS.scale!==GDEF.scale) p.set('RECOMP_GL_SCALE',GS.scale);
     if(GS.fill!==GDEF.fill) p.set('RECOMP_GL_FILL',GS.fill);
     if(!GS.fxaa) p.set('RECOMP_GL_FXAA','0'); else if(+GS.sharp!==GDEF.sharp) p.set('RECOMP_GL_SHARPEN',String(GS.sharp/100));
     if(GS.movies==='skip') p.set('MC3_SKIP_MOVIES','1');
     if(!GS.audio) p.set('RECOMP_AUDIO','0');
     else { if(+GS.vol!==GDEF.vol) p.set('RECOMP_AUDIO_VOLUME',String(GS.vol)); if(+GS.mvol!==GDEF.mvol) p.set('MC3_MOVIE_VOLUME',String(GS.mvol)); }
+    // Speed / troubleshooting (all read by the build; only non-defaults go on the URL):
+    if(GS.texmerge!==GDEF.texmerge) p.set('RECOMP_GL_TEXMERGE',GS.texmerge);   // draw batching, on by default
+    if(GS.cubo!==GDEF.cubo) p.set('RECOMP_GL_CUBO',GS.cubo);                    // uniform-buffer path, off by default
+    if(GS.log) p.set('LOG','all');                                             // trace log in the game tab
     if(Object.keys(DEFKEYS).some(a=>KEYS[a]!==DEFKEYS[a])) p.set('KEYS',JSON.stringify(KEYS));
+    // Online: a custom relay host (?RELAY=) and a private room code (?ROOM=) steer the game's
+    // "Play together" bridge; blank room = the shared server (the game already defaults to room "mc3").
+    // RECOMP_NET_LINK=1 turns on the title's own System Link network stack (experimental).
+    // PLAY_ONLINE=1 asks the build to drop straight into the shared free-roam world on boot.
+    if(online){ if(GS.relay) p.set('RELAY',GS.relay); if(GS.room) p.set('ROOM',GS.room);
+      if(GS.netlink) p.set('RECOMP_NET_LINK','1'); p.set('PLAY_ONLINE','1'); }
     return p.toString(); }
   const gameBase=()=>'http://'+(H||'localhost')+':8099/';
-  function gameURL(){ const q=gameParams(); return gameBase()+(q?'?'+q:''); }
+  function gameURL(online){ const q=gameParams(online); return gameBase()+(q?'?'+q:''); }
 
   function setLive(text,cls){ $('herolive').className='herolive'+(cls?' '+cls:''); $('herolivetx').textContent=text; }
   if(LOCAL){ setLive('Browser version · test build','open'); $('gamelink').textContent='Play opens the game at '+gameBase()+' in a new tab.'; }
-  else { setLive('Browser version · in development','busy'); $('ov-idle').hidden=true; $('ov-soon').hidden=false; $('stage').classList.add('locked'); $('s3playt').textContent='Coming soon'; $('s3play').querySelector('b+span').textContent='Play opens right here once the browser version is ready.'; }
+  else { setLive('Browser version · in development','busy'); $('ov-idle').hidden=true; $('ov-soon').hidden=false; $('stage').classList.add('locked'); $('s3playt').textContent='Coming soon'; $('s3play').querySelector('b+span').textContent='Play opens right here once the browser version is ready.';
+    const ohm=$('oh-meta'); if(ohm) ohm.textContent='Opens once the browser version is public.'; }
 
   // Opens a NEW tab each time: the game reserves 4 GB, and a fresh tab is what fixes "cannot grow the memory".
   let lastOpen=0;
-  function go(){
+  function launch(online){
     if(!LOCAL){ goto('play'); flash("The browser version isn't public yet."); return; }
     if(Date.now()-lastOpen<4000) return; lastOpen=Date.now();
-    const url=gameURL(), w=window.open(url,'_blank');
-    if(w) flash('The game opened in a new tab.'); else location.href=url;   // pop-up blocked (e.g. Start on a controller): go there in this tab
+    const url=gameURL(online), w=window.open(url,'_blank');
+    const msg=online?(GS.room?('Opening your private room: '+GS.room+'…'):'Dropping you into the shared city…'):'The game opened in a new tab.';
+    if(w) flash(msg); else location.href=url;   // pop-up blocked (e.g. Start on a controller): go there in this tab
   }
+  const go=()=>launch(false), goOnline=()=>launch(true);
   $('over').onclick=e=>{ if(!e.target.closest('a')) go(); }; $('s3play').onclick=go;
+  $('playonlinebtn').onclick=goOnline; $('gs-online-play').onclick=goOnline;
 
   // ---------- main menu ----------
   const items=[...document.querySelectorAll('.mi')]; let menuIndex=0, level='menu';
@@ -701,12 +751,35 @@
   seg('gs-scale',()=>GS.scale,v=>{ GS.scale=v; saveGS(); });
   seg('gs-fill',()=>GS.fill,v=>{ GS.fill=v; saveGS(); });
   seg('gs-movies',()=>GS.movies,v=>{ GS.movies=v; saveGS(); });
-  chk('gs-fxaa','fxaa'); chk('gs-audio','audio');
+  seg('gs-texmerge',()=>GS.texmerge,v=>{ GS.texmerge=v; saveGS(); });
+  seg('gs-cubo',()=>GS.cubo,v=>{ GS.cubo=v; saveGS(); });
+  chk('gs-fxaa','fxaa'); chk('gs-audio','audio'); chk('gs-log','log'); chk('gs-netlink','netlink');
   rng('gs-sharp','sharp'); rng('gs-vol','vol'); rng('gs-mvol','mvol');
   draws.push(()=>{ $('gs-sharp-row').classList.toggle('off',!GS.fxaa); $('gs-sharp').disabled=!GS.fxaa;
     ['gs-vol','gs-mvol'].forEach(id=>{ $(id+'-row').classList.toggle('off',!GS.audio); $(id).disabled=!GS.audio; }); });
   draws[draws.length-1]();
-  $('gsreset').onclick=()=>{ GS=Object.assign({},GDEF); saveGS(); flash('Game settings reset.'); };
+  $('gsreset').onclick=()=>{ const r=GS.relay,rm=GS.room,nl=GS.netlink; GS=Object.assign({},GDEF,{relay:r,room:rm,netlink:nl}); saveGS(); flash('Game settings reset.'); };
+
+  // ---------- online settings: relay host + private room code ----------
+  // These ride on the game URL as ?RELAY= / ?ROOM= (see gameParams), so Play Online joins
+  // the right server. Blank room = the shared public city; a code = a private room.
+  function updateOnline(){
+    const relay=GS.relay||('ws://'+(H||'localhost')+':8090');
+    const where=GS.room?('Private room "'+GS.room+'"'):'The shared public city';
+    const st=$('online-status'); if(st) st.innerHTML='<b>'+where+'</b>'+(GS.relay?(' · via '+GS.relay):'');
+    const m=$('oh-meta'); if(m) m.innerHTML=!LOCAL?'Opens once the browser version is public.':(GS.room?('Crew room: <b>'+GS.room+'</b>'):'Shared server · everyone welcome');
+  }
+  function onlineInput(id,key,clean){ const el=$(id); if(!el) return;
+    const draw=()=>{ if(document.activeElement!==el) el.value=GS[key]||''; };
+    el.oninput=()=>{ GS[key]=(clean?clean(el.value):el.value.trim()); LS.set('mc3.game',GS); updateOnline(); };
+    el.onblur=()=>{ el.value=GS[key]||''; }; draws.push(draw); draw(); }
+  onlineInput('gs-relay','relay');
+  onlineInput('gs-room','room',v=>v.replace(/[^A-Za-z0-9_-]/g,'').slice(0,32));
+  draws.push(updateOnline); updateOnline();
+  const rc=$('gs-room-copy'); if(rc) rc.onclick=()=>{ const code=GS.room||'(set a room code first)';
+    navigator.clipboard.writeText(GS.room?('Join my Midnight Club 3 room — use room code: '+GS.room):'').catch(()=>{});
+    flash(GS.room?('Invite copied — share room code: '+GS.room):'Set a room code first, then copy the invite.'); };
+  const or=$('gsonlinereset'); if(or) or.onclick=()=>{ GS.relay=''; GS.room=''; GS.netlink=false; saveGS(); updateOnline(); flash('Online settings reset to the shared server.'); };
 
   const savePref=()=>LS.set('mc3.prefs',PREF);
   const KEYLABEL={accel:'Accelerate',brake:'Brake / reverse',left:'Steer left',right:'Steer right',hand:'Handbrake',cam:'Camera',radio:'Radio',pause:'Pause',back:'Back',bbtn:'B button',lb:'Left bumper',rb:'Right bumper'};
