@@ -28,10 +28,12 @@
 > **Built (same night).** The estimates in this document are superseded by what actually runs. These run in Chrome from your disc, as WebAssembly, with no emulator:
 > - **Intro movies:** Rockstar logo, Rockstar San Diego logo, then the MC3 intro (skippable with Start).
 > - **Front end:** the "Press Start" title screen, profile creation (saved to the browser's own storage, OPFS), the main menu (Career / Arcade / Networking / Race Editor / Options), and the System Link lobby.
-> - **Racing:** Career mode, through buying the first car, to the first San Diego race, driven with the keyboard at about 22–24 fps (target 30), stable for more than 3 minutes.
+> - **Racing:** Career mode, through buying the first car, to the first San Diego race, driven with the keyboard at the game's full 30 fps for most of the race, dipping to about 27 in the heaviest moments, on a laptop's Intel graphics. Stable for more than 3 minutes.
 > - **Sound:** works (AudioWorklet, 48 kHz).
 > - **Keyboard:** uses the streaming site's PC layout (W/S/A/D, Space, P…).
-> - **Not yet:** 30 fps, Arcade, online.
+> - **Your own disc:** the page asks for the disc image (.iso), copies it once into the browser's private storage (about 70 s for 3.6 GB), accepts only MC3: DUB Edition (USA), and the game then runs from that copy. Nothing is uploaded, and the server holds no game data. Tested end to end with the USA image: title, menus, save and a race, with no disc bytes over HTTP. Shipping the built `game.wasm` publicly is still the separate legal gate (section 5).
+> - **Play together (in progress):** the multiplayer transport is built and tested — a room-based relay (section 4) plus a bridge that carries network data between browsers, verified end to end with two tabs and the game's own memory. The remaining piece is the game-side netcode (getting MC3's packets onto that transport); the simplest first step is a "ghost" mode showing other players' cars. On localhost the relay stays local; hosting it for remote players is fine (it holds no game data), while publishing the game itself is still the separate legal gate (section 5).
+> - **Not yet:** a steady 30 fps in the busiest scenes, Arcade, real online races.
 >
 > Code and run steps: `C:\Games\mc3-web-port\STATUS.md`.
 
