@@ -11,13 +11,17 @@ from aiohttp import web
 HERE = os.path.dirname(os.path.abspath(__file__))
 INDEX = os.path.join(HERE, "index.html")
 
-# --- login gate: read from the environment so no real secret lives in the repo ---
-# Set before launch, e.g.  $env:MC3_AUTH_USER='you'; $env:MC3_AUTH_PASS='...'
+# --- login gate: OFF unless a real password is set in the environment ---
+# Set before a public launch, e.g.  $env:MC3_AUTH_USER='you'; $env:MC3_AUTH_PASS='...'
+# With no MC3_AUTH_PASS (or the placeholder) the site is open — fine for localhost.
 AUTH_USER = os.environ.get("MC3_AUTH_USER", "play")
-AUTH_PASS = os.environ.get("MC3_AUTH_PASS", "change-me-before-launch")
+AUTH_PASS = os.environ.get("MC3_AUTH_PASS", "")
+AUTH_ON = bool(AUTH_PASS) and AUTH_PASS != "change-me-before-launch"
 
 @web.middleware
 async def auth_mw(request, handler):
+    if not AUTH_ON:
+        return await handler(request)
     hdr = request.headers.get("Authorization", "")
     ok = False
     if hdr.startswith("Basic "):
@@ -37,7 +41,8 @@ async def index(request):
 def main():
     app = web.Application(middlewares=[auth_mw])
     app.router.add_get("/", index)
-    print("serving on http://127.0.0.1:8088  (localhost only)")
+    gate = "login required" if AUTH_ON else "open (no login)"
+    print("serving on http://127.0.0.1:8088  (localhost only · %s)" % gate)
     web.run_app(app, host="127.0.0.1", port=8088, print=None)
 
 if __name__ == "__main__":

@@ -433,15 +433,15 @@
             <tr data-row="2"><td><span class="num">2</span></td><td>Brake / reverse</td><td data-col="kb"><kbd data-k="brake">S</kbd></td><td data-col="xb"><span class="bchip">LT</span></td><td data-col="ps"><span class="bchip ps">L2</span></td></tr>
             <tr data-row="3"><td><span class="num">3</span></td><td>Steer</td><td data-col="kb"><kbd data-k="left">A</kbd> <kbd data-k="right">D</kbd></td><td data-col="xb"><span class="bchip">Left stick</span></td><td data-col="ps"><span class="bchip ps">Left stick</span></td></tr>
             <tr data-row="4"><td><span class="num">4</span></td><td>Handbrake</td><td data-col="kb"><kbd data-k="hand">Space</kbd></td><td data-col="xb"><span class="bchip">A</span></td><td data-col="ps"><span class="bchip ps">✕</span></td></tr>
-            <tr data-row="5"><td><span class="num">5</span></td><td>Change camera</td><td data-col="kb"><kbd data-k="cam">C</kbd></td><td data-col="xb"><span class="bchip">Y</span></td><td data-col="ps"><span class="bchip ps">△</span></td></tr>
+            <tr data-row="5"><td><span class="num">5</span></td><td>Camera view</td><td data-col="kb"><kbd data-k="cam">V</kbd></td><td data-col="xb"><span class="bchip">Y</span></td><td data-col="ps"><span class="bchip ps">△</span></td></tr>
             <tr data-row="6"><td><span class="num">6</span></td><td>Radio (← →) · menus (↑ ↓)</td><td data-col="kb"><kbd>Arrows</kbd> <kbd data-k="radio">R</kbd></td><td data-col="xb"><span class="bchip">D-pad</span></td><td data-col="ps"><span class="bchip ps">D-pad</span></td></tr>
             <tr data-row="7"><td><span class="num">7</span></td><td>Look around</td><td data-col="kb"><span class="na">—</span></td><td data-col="xb"><span class="bchip">Right stick</span></td><td data-col="ps"><span class="bchip ps">Right stick</span></td></tr>
-            <tr data-row="8"><td><span class="num">8</span></td><td>Select / confirm</td><td data-col="kb"><kbd>Enter</kbd></td><td data-col="xb"><span class="bchip">RT</span></td><td data-col="ps"><span class="bchip ps">R2</span></td></tr>
+            <tr data-row="8"><td><span class="num">8</span></td><td>Select / confirm · start</td><td data-col="kb"><kbd data-k="accept">Enter</kbd></td><td data-col="xb"><span class="bchip">A</span></td><td data-col="ps"><span class="bchip ps">✕</span></td></tr>
             <tr data-row="9"><td><span class="num">9</span></td><td>Pause</td><td data-col="kb"><kbd data-k="pause">P</kbd></td><td data-col="xb"><span class="bchip">Start</span></td><td data-col="ps"><span class="bchip ps">Options</span></td></tr>
             <tr data-row="10"><td><span class="num">10</span></td><td>Back</td><td data-col="kb"><kbd data-k="back">Backspace</kbd></td><td data-col="xb"><span class="bchip">Back</span></td><td data-col="ps"><span class="bchip ps">Share</span></td></tr>
           </tbody>
         </table>
-        <p class="fine">Also mapped: <kbd data-k="bbtn">B</kbd> → B / ○ · <kbd data-k="lb">Q</kbd> → LB / L1 · <kbd data-k="rb">E</kbd> → RB / R1. Change any key in Settings › Controls.</p>
+        <p class="fine">Also mapped: <kbd data-k="bbtn">C</kbd> look behind (B / ○) · <kbd data-k="xbtn">Caps Lock</kbd> special (X / □) · <kbd data-k="rb">E</kbd> horn (RB / R1) · <kbd data-k="lb">Q</kbd> radio wheel (LB / L1) · <kbd data-k="radioPrev">,</kbd>/<kbd data-k="radioNext">.</kbd> change station · <kbd data-k="headlight">H</kbd> headlights. Change any key in Settings › Controls.</p>
         <p class="fine" id="kbnote" hidden>You've changed some keys in Settings › Controls. The table shows your keys; the picture shows the defaults.</p>
         <div class="tryit" id="tryit"><b>Try it:</b> press any key or controller button and its number lights up green. Nothing is sent to the game from this screen.</div>
       </div>
@@ -612,8 +612,8 @@
 
   // ---------- per-player settings, saved in this browser ----------
   const LS={get(k,d){let v={};try{v=JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){}return Object.assign({},d,v)},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-  const DEFKEYS={accel:'KeyW',brake:'KeyS',left:'KeyA',right:'KeyD',hand:'Space',cam:'KeyC',radio:'KeyR',pause:'KeyP',back:'Backspace',bbtn:'KeyB',lb:'KeyQ',rb:'KeyE'};
-  let KEYS=LS.get('mc3.keys',DEFKEYS);
+  const DEFKEYS={accel:'KeyW',brake:'KeyS',left:'KeyA',right:'KeyD',hand:'Space',cam:'KeyV',radio:'KeyR',pause:'KeyP',back:'Backspace',bbtn:'KeyC',lb:'KeyQ',rb:'KeyE',xbtn:'CapsLock',accept:'Enter',headlight:'KeyH',radioNext:'Period',radioPrev:'Comma'};
+  let KEYS=Object.assign({},DEFKEYS,LS.get('mc3.keys',{}));  // merge: keep saved binds, fill any new actions with defaults
   const PREF=LS.get('mc3.prefs',{labels:'xb'});
   // the game's own defaults (nv2a_gl.c, apu_xaudio2.c, bink_native.c): only changed values go on the game's URL
   const GDEF={scale:'1',fill:'1',fxaa:true,sharp:50,audio:true,vol:100,mvol:100,movies:'all',texmerge:'1',cubo:'0',log:false,relay:'',room:'',netlink:false};
@@ -707,7 +707,7 @@
     } else if(e.code==='Escape'&&!typing){ e.preventDefault(); back(); }
   });
   addEventListener('keyup',e=>{ keys[e.code]=false; }); const d=c=>keys[c]?1:0;
-  function kb(){ const k=a=>d(KEYS[a]); return{ rt:(k('accel')||d('Enter'))?1:0,lt:k('brake'),lx:k('right')-k('left'),a:k('hand'),y:k('cam'),b:k('bbtn'),lb:k('lb'),rb:k('rb'),up:d('ArrowUp'),down:d('ArrowDown'),left:d('ArrowLeft'),right:(d('ArrowRight')||k('radio'))?1:0,start:k('pause'),back:k('back') }; }
+  function kb(){ const k=a=>d(KEYS[a]); return{ rt:k('accel'),lt:k('brake'),lx:k('right')-k('left'),a:(k('hand')||k('accept'))?1:0,y:k('cam'),b:k('bbtn'),x:k('xbtn'),lb:k('lb'),rb:k('rb'),ls:k('headlight'),up:d('ArrowUp'),down:d('ArrowDown'),left:(d('ArrowLeft')||k('radioPrev'))?1:0,right:(d('ArrowRight')||k('radio')||k('radioNext'))?1:0,start:k('pause'),back:k('back') }; }
   function gp(){ const g=(navigator.getGamepads?[...navigator.getGamepads()]:[]).find(x=>x); if(!g)return null; const b=i=>g.buttons[i]&&g.buttons[i].pressed?1:0,v=i=>g.buttons[i]?g.buttons[i].value:0;
     return{ lx:g.axes[0]||0,ly:g.axes[1]||0,rx:g.axes[2]||0,ry:g.axes[3]||0,lt:v(6),rt:v(7),a:b(0),b:b(1),x:b(2),y:b(3),lb:b(4),rb:b(5),back:b(8),start:b(9),ls:b(10),rs:b(11),up:b(12),down:b(13),left:b(14),right:b(15) }; }
 
@@ -782,8 +782,8 @@
   const or=$('gsonlinereset'); if(or) or.onclick=()=>{ GS.relay=''; GS.room=''; GS.netlink=false; saveGS(); updateOnline(); flash('Online settings reset to the shared server.'); };
 
   const savePref=()=>LS.set('mc3.prefs',PREF);
-  const KEYLABEL={accel:'Accelerate',brake:'Brake / reverse',left:'Steer left',right:'Steer right',hand:'Handbrake',cam:'Camera',radio:'Radio',pause:'Pause',back:'Back',bbtn:'B button',lb:'Left bumper',rb:'Right bumper'};
-  const keyName=c=>({Space:'Space',Backspace:'Backspace',Enter:'Enter',Tab:'Tab',ShiftLeft:'L-Shift',ShiftRight:'R-Shift',ControlLeft:'L-Ctrl',ControlRight:'R-Ctrl',AltLeft:'L-Alt',AltRight:'R-Alt',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→'})[c]||String(c).replace(/^(Key|Digit|Numpad)/,'');
+  const KEYLABEL={accel:'Accelerate',brake:'Brake / reverse',left:'Steer left',right:'Steer right',hand:'Handbrake',accept:'Accept / start',cam:'Camera view',bbtn:'Look behind',xbtn:'Special',rb:'Horn',lb:'Radio wheel',radio:'Radio',radioNext:'Next station',radioPrev:'Prev station',headlight:'Headlights',pause:'Pause',back:'Back'};
+  const keyName=c=>({Space:'Space',Backspace:'Backspace',Enter:'Enter',Tab:'Tab',CapsLock:'Caps Lock',Period:'.',Comma:',',ShiftLeft:'L-Shift',ShiftRight:'R-Shift',ControlLeft:'L-Ctrl',ControlRight:'R-Ctrl',AltLeft:'L-Alt',AltRight:'R-Alt',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→'})[c]||String(c).replace(/^(Key|Digit|Numpad)/,'');
   function setKey(a,c){ const other=Object.keys(KEYS).find(k=>k!==a&&KEYS[k]===c); if(other) KEYS[other]=KEYS[a]; KEYS[a]=c; LS.set('mc3.keys',KEYS); drawLegend(); }
   function drawKeys(){ const el=$('keylist'); el.innerHTML=''; Object.keys(KEYLABEL).forEach(a=>{ const r=document.createElement('div'); r.className='krow2'; const l=document.createElement('span'); l.textContent=KEYLABEL[a];
     const b=document.createElement('button'); b.className='kbtn'+(capturing===a?' cap':''); b.textContent=capturing===a?'Press a key…':keyName(KEYS[a]); b.onclick=()=>{ capturing=a; drawKeys(); }; r.append(l,b); el.append(r); }); }
