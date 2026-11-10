@@ -165,6 +165,9 @@
   .ost .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 7px var(--green);margin-right:5px;vertical-align:middle;animation:pulse 2s ease-in-out infinite}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
   .oh-stats-note{margin-top:8px;color:var(--mute);font-size:11.5px}
+  .solohead{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:2px 0 10px;padding-top:8px;border-top:1px solid var(--line)}
+  .solohead span{font:400 13px var(--disp);text-transform:uppercase;color:var(--gold);-webkit-text-stroke:.3px currentColor}
+  .solohead small{color:var(--dim);font-size:12.5px}
 
   /* ---------- tabs + rows (how to play, settings) ---------- */
   .tabs{display:flex;flex-wrap:wrap;gap:2px;border-bottom:2px solid var(--acc,var(--red));margin-bottom:14px}
@@ -413,6 +416,7 @@
         </div>
         <p class="oh-stats-note" id="oh-stats-note" data-i18n="st.offline" hidden>Live player count appears when the server is up.</p>
       </div>
+      <div class="solohead"><span data-i18n="solo.title">Play solo</span><small data-i18n="solo.sub">Career, arcade and time trials — on your own, offline.</small></div>
       <div class="stage" id="stage">
         <div id="over">
           <div id="ov-idle">
@@ -951,6 +955,30 @@
   "ko":{"nav.discord":"Discord 참여하기","menu.play":"플레이","menu.play.d":"브라우저에서 바로 실행. 키보드 또는 컨트롤러.","menu.howto":"플레이 방법","menu.howto.d":"키보드, Xbox, PlayStation 조작.","menu.settings":"설정","menu.settings.d":"화면, 소리, 인트로 영상, 키.","menu.support":"차고 후원하기","menu.support.d":"후원이 프로젝트를 이어갑니다. 페이투윈은 없습니다.","menu.credits":"크레딧","menu.credits.d":"누가 만들었는지, 무엇으로 돌아가는지, 그리고 Discord.","play.sub":"당신만의 게임 사본을, 브라우저에서.","howto.sub":"모두 같은 조작 — 가진 것을 고르세요.","settings.sub":"이 브라우저에 저장됩니다. 다음에 플레이할 때 적용돼요.","support.sub":"프로젝트를 계속 이어가기.","credits.sub":"팬 프로젝트입니다.","oh.tag":"온라인 플레이 · 라이브","oh.title":"하나의 도시, 모두 함께.","oh.body":"온라인 플레이를 누르면 로비 없이 다른 모든 드라이버와 같은 거리로. 함께 쓰는 하나의 샌디에이고를 자유롭게 달립니다. 플레이는 여전히 솔로 커리어를 엽니다. 크루끼리만 하려면 설정 › 온라인에서 비공개 방 코드를 설정하세요.","oh.play":"온라인 플레이","oh.settings":"온라인 설정","st.online":"명 접속 중","st.roam":"자유 주행 중","st.race":"레이스와 비공개 방","st.offline":"서버가 켜지면 접속자 수가 표시됩니다.","step1.t":"조작 선택","step1.d":"키보드, 또는 Xbox나 PlayStation 컨트롤러.","step2.t":"설정하기","step2.d":"화면, 소리, 인트로 영상, 키.","step3.d":"게임이 새 탭에서 열립니다. 이제 샌디에이고 거리로.","tab.game":"게임","tab.controls":"조작","tab.saves":"저장","tab.online":"온라인","tab.crews":"친구와 크루","tab.mods":"모드","needs.title":"필요한 것"},
   "zh-Hant":{"nav.discord":"加入 Discord","menu.play":"開始遊玩","menu.play.d":"直接在瀏覽器中執行。鍵盤或手把。","menu.howto":"遊玩方式","menu.howto.d":"鍵盤、Xbox 與 PlayStation 的操作。","menu.settings":"設定","menu.settings.d":"畫面、聲音、片頭影片與按鍵。","menu.support":"支持車庫","menu.support.d":"捐款讓專案持續下去。絕無付費致勝。","menu.credits":"製作名單","menu.credits.d":"由誰製作、在什麼上執行，以及 Discord。","play.sub":"你自己的遊戲副本，在瀏覽器裡。","howto.sub":"所有人相同操作 — 選你手邊有的。","settings.sub":"儲存在這個瀏覽器。下次遊玩時套用。","support.sub":"讓專案持續下去。","credits.sub":"一個粉絲專案。","oh.tag":"線上遊玩 · 即時","oh.title":"同一座城市，大家都在。","oh.body":"按下線上遊玩，不必排隊大廳，直接和其他所有車手一起上街。同一個共享的聖地牙哥，自由馳騁。開始遊玩仍會開啟你的單人生涯；只想和自己車隊玩，就在設定 › 線上設個私人房間代碼。","oh.play":"線上遊玩","oh.settings":"線上設定","st.online":"位車手在線","st.roam":"自由馳騁中","st.race":"比賽與私人房間","st.offline":"伺服器上線後會顯示在線人數。","step1.t":"選擇你的操作","step1.d":"鍵盤，或 Xbox、PlayStation 手把。","step2.t":"進行設定","step2.d":"畫面、聲音、片頭影片與按鍵。","step3.d":"遊戲會在新分頁開啟。接著馳騁聖地牙哥的街頭。","tab.game":"遊戲","tab.controls":"操作","tab.saves":"存檔","tab.online":"線上","tab.crews":"好友與車隊","tab.mods":"模組","needs.title":"你需要什麼"}
   };
+  // supplemental keys (merged in) — the "Play solo" divider
+  var SOLO={
+    "fr":{"solo.title":"Jouer en solo","solo.sub":"Carrière, arcade et contre-la-montre — seul, hors ligne."},
+    "de":{"solo.title":"Solo spielen","solo.sub":"Karriere, Arcade und Zeitfahren — allein, offline."},
+    "it":{"solo.title":"Gioca in solitaria","solo.sub":"Carriera, arcade e prove a tempo — da solo, offline."},
+    "es":{"solo.title":"Juega en solitario","solo.sub":"Carrera, arcade y contrarreloj — tú solo, sin conexión."},
+    "pt-BR":{"solo.title":"Jogar solo","solo.sub":"Carreira, arcade e contra o tempo — sozinho, offline."},
+    "nl":{"solo.title":"Solo spelen","solo.sub":"Carrière, arcade en time trials — alleen, offline."},
+    "sv":{"solo.title":"Spela solo","solo.sub":"Karriär, arkad och tempolopp — på egen hand, offline."},
+    "da":{"solo.title":"Spil solo","solo.sub":"Karriere, arkade og tidskørsel — alene, offline."},
+    "pl":{"solo.title":"Graj solo","solo.sub":"Kariera, arcade i jazda na czas — w pojedynkę, offline."},
+    "tr":{"solo.title":"Tek başına oyna","solo.sub":"Kariyer, arcade ve zamana karşı — tek başına, çevrimdışı."},
+    "ru":{"solo.title":"Играть одному","solo.sub":"Карьера, аркада и гонки на время — в одиночку, офлайн."},
+    "uk":{"solo.title":"Грати наодинці","solo.sub":"Кар'єра, аркада та перегони на час — самостійно, офлайн."},
+    "cs":{"solo.title":"Hrát sólo","solo.sub":"Kariéra, arkáda a jízda na čas — sám, offline."},
+    "sk":{"solo.title":"Hrať sólo","solo.sub":"Kariéra, arkáda a jazda na čas — sám, offline."},
+    "hu":{"solo.title":"Egyedül játszol","solo.sub":"Karrier, arcade és időfutam — egyedül, offline."},
+    "el":{"solo.title":"Παίξε μόνος","solo.sub":"Καριέρα, arcade και χρονομετρημένα — μόνος, εκτός σύνδεσης."},
+    "th":{"solo.title":"เล่นคนเดียว","solo.sub":"อาชีพ อาร์เคด และจับเวลา — คนเดียว ออฟไลน์"},
+    "ja":{"solo.title":"ソロでプレイ","solo.sub":"キャリア、アーケード、タイムトライアル — ひとりで、オフライン。"},
+    "ko":{"solo.title":"혼자 플레이","solo.sub":"커리어, 아케이드, 타임 트라이얼 — 혼자서, 오프라인."},
+    "zh-Hant":{"solo.title":"單人遊玩","solo.sub":"生涯、街機與計時賽 — 獨自一人，離線。"}
+  };
+  for(var lg in SOLO){ if(DICT[lg]) for(var kk in SOLO[lg]) DICT[lg][kk]=SOLO[lg][kk]; }
   var sel=document.getElementById('lang-pick');
   var nodes=[].slice.call(document.querySelectorAll('[data-i18n]'));
   var orig=nodes.map(function(el){return el.innerHTML;});
