@@ -14,6 +14,7 @@ assets/gen/
 # --- Secrets / local deploy config ---
 .cloudflared/
 *credentials*.json
+site-password.txt
 
 # --- Game files: NEVER commit. Bring your own legally-owned game. ---
 *.iso
