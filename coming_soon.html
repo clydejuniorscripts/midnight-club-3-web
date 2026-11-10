@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midnight Club 3 — DUB Edition · Coming Soon</title>
+<meta name="description" content="Midnight Club 3: DUB Edition, running in your browser. Coming soon. A fan project by Clyde Junior.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Saira+Condensed:ital,wght@0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --text:#ececec; --dim:#bcc3cd; --mute:#8f97a4;
+    --gold:#f2c14e; --red:#e3001b;
+    --disp:Michroma,"Eurostile","Microgramma",Verdana,sans-serif;
+    --body:Verdana,Tahoma,Geneva,sans-serif;
+    --logo:"Saira Condensed",Impact,sans-serif;
+  }
+  *{box-sizing:border-box}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  html,body{margin:0;height:100%}
+  body{background:#000;color:var(--text);font:14px/1.6 var(--body);-webkit-font-smoothing:antialiased;
+    display:flex;flex-direction:column;min-height:100vh;overflow-x:hidden}
+  a{color:#9fc4ff}
+
+  /* the city behind everything */
+  .city{position:fixed;inset:0;z-index:-2;background:#05070b url("/skyline.jpg") center/cover no-repeat;
+    filter:saturate(1.1) brightness(.55);transform:scale(1.04);animation:drift 40s ease-in-out infinite alternate}
+  .shade{position:fixed;inset:0;z-index:-1;
+    background:radial-gradient(ellipse at 50% 42%,rgba(0,0,0,.15) 0%,rgba(0,0,0,.72) 62%,rgba(0,0,0,.92) 100%),
+               linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,0) 30%,rgba(0,0,0,0) 70%,rgba(0,0,0,.8))}
+  @keyframes drift{from{transform:scale(1.04) translateX(-1%)}to{transform:scale(1.08) translateX(1%)}}
+
+  main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:48px 16px 24px}
+
+  /* the logo — identical to the site header, scaled up */
+  .brand{display:flex;flex-direction:column;align-items:center}
+  .presents{font:400 11px/1.7 var(--disp);text-transform:uppercase;letter-spacing:.5px;color:#fff;text-shadow:0 1px 3px #000}
+  .kanji{margin-top:14px;font:700 26px var(--logo);letter-spacing:.5em;padding-left:.5em;color:var(--gold);
+    text-shadow:0 0 14px rgba(255,138,30,.7)}
+  .wordmark{margin:4px 0 0;font:italic 800 clamp(52px,11vw,124px)/.86 var(--logo);letter-spacing:-1px;text-transform:uppercase;
+    background:linear-gradient(#fff 0%,#dfe8f5 32%,#8c9bb4 52%,#f4f8ff 60%,#aab6c9 100%);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+    -webkit-text-stroke:1px rgba(8,12,22,.6);
+    filter:drop-shadow(0 2px 0 rgba(0,0,0,.5)) drop-shadow(0 0 22px rgba(120,170,255,.28))}
+  .wordmark .three{background:linear-gradient(#ff6a7f,#e4002b 55%,#7d0019);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+    -webkit-text-stroke:1px rgba(10,0,4,.55)}
+  .dubbadge{display:inline-flex;margin-top:16px;transform:skew(-9deg);border:1px solid rgba(255,255,255,.3);overflow:hidden}
+  .dubbadge .dub{font:italic 800 clamp(17px,2.4vw,24px) var(--logo);letter-spacing:3px;color:#1a1205;padding:3px 14px;
+    background:linear-gradient(#ffd27a,#ff9d2e 55%,#e07600);text-transform:uppercase}
+  .dubbadge .edi{font:italic 700 clamp(13px,1.8vw,18px) var(--logo);letter-spacing:3px;color:#ffd9a0;padding:5px 14px;
+    background:linear-gradient(#241a10,#120b05);text-transform:uppercase;display:flex;align-items:center}
+
+  .soon{margin-top:clamp(36px,6vh,64px);font:400 clamp(20px,3.6vw,34px)/1.2 var(--disp);letter-spacing:.32em;
+    padding-left:.32em;text-transform:uppercase;color:#fff;text-shadow:0 0 18px rgba(227,0,27,.55),0 2px 4px #000}
+  .rule{width:min(420px,70vw);height:2px;margin:18px auto 0;
+    background:linear-gradient(90deg,transparent,var(--red) 20%,var(--red) 80%,transparent);box-shadow:0 0 12px rgba(227,0,27,.6)}
+  .line{margin:18px 0 0;max-width:34em;color:var(--dim);font-size:clamp(13px,1.6vw,15px)}
+  .live{display:inline-flex;align-items:center;gap:8px;margin-top:22px;padding:6px 14px;
+    border:1px solid rgba(255,255,255,.18);background:rgba(6,8,12,.6);
+    font:400 10px/1.4 var(--disp);letter-spacing:1px;text-transform:uppercase;color:var(--dim)}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold);animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.35}}
+
+  .enter{margin-top:30px;display:flex;flex-direction:column;align-items:center;gap:10px;width:min(360px,100%)}
+  .enter label{font:400 10px/1.4 var(--disp);letter-spacing:1px;text-transform:uppercase;color:var(--mute)}
+  .enter .row{display:flex;width:100%;transform:skew(-9deg);border:1px solid rgba(255,255,255,.22);background:rgba(6,8,12,.75)}
+  .enter input{flex:1;min-width:0;transform:skew(9deg);border:0;outline:0;background:transparent;color:#fff;
+    padding:11px 14px;font:14px var(--body)}
+  .enter input::placeholder{color:#6f7682}
+  .enter .row:focus-within{border-color:var(--gold);box-shadow:0 0 12px rgba(242,193,78,.35)}
+  .enter button{border:0;cursor:pointer;padding:0 20px;font:italic 800 16px var(--logo);letter-spacing:2px;text-transform:uppercase;
+    color:#1a1205;background:linear-gradient(#ffd27a,#ff9d2e 55%,#e07600)}
+  .enter button:hover{filter:brightness(1.1)}
+  .enter button:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+  .enter .err{margin:0;color:#ff6a7f;font-size:12px}
+  footer{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;padding:16px;
+    border-top:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.55);font-size:12px;color:var(--mute);text-align:center}
+  footer a{color:var(--dim);text-decoration:none}
+  footer a:hover{color:#fff}
+</style>
+</head>
+<body>
+  <div class="city" aria-hidden="true"></div>
+  <div class="shade" aria-hidden="true"></div>
+
+  <main>
+    <header class="brand" aria-label="Midnight Club 3: DUB Edition">
+      <div class="presents">Clyde Junior Presents · Fan Project</div>
+      <div class="kanji" aria-hidden="true">湾岸</div>
+      <h1 class="wordmark">Midnight Club <span class="three">3</span></h1>
+      <div class="dubbadge"><span class="dub">DUB</span><span class="edi">Edition</span></div>
+    </header>
+
+    <div class="soon">Coming Soon</div>
+    <div class="rule" aria-hidden="true"></div>
+    <p class="line">The streets of San Diego, Atlanta and Detroit — running right in your browser. Keyboard or controller, one shared city for everybody online.</p>
+    <div class="live"><span class="dot" aria-hidden="true"></span>Browser version in development</div>
+
+    <form class="enter" method="post" action="/enter" autocomplete="off">
+      <label for="pw">Have the password?</label>
+      <div class="row">
+        <input id="pw" name="password" type="password" placeholder="Password" required aria-describedby="err">
+        <button type="submit">Enter</button>
+      </div>
+      <p class="err" id="err" role="alert" hidden>That's not it — try again.</p>
+    </form>
+  </main>
+  <script>
+    if (/[?&]wrong=1/.test(location.search)) {
+      document.getElementById('err').hidden = false;
+      document.getElementById('pw').focus();
+      history.replaceState(null, '', '/');
+    }
+  </script>
+
+  <footer>
+    <a href="https://github.com/clydejuniorscripts" rel="noopener">GitHub</a>
+    <a href="https://x.com/clydejuniordev" rel="noopener">X</a>
+    <a href="https://clydejuniorscripts.itch.io" rel="noopener">itch.io</a>
+    <span>Fan project · not affiliated with Rockstar Games or Take-Two</span>
+  </footer>
+</body>
+</html>

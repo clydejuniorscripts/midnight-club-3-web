@@ -17,7 +17,17 @@ menu, controls help, settings, support and credits — in a single `index.html`.
 - **Settings › Game** — passed to the game as `?NAME=value` on its URL (resolution,
   4:3/16:9, FXAA and sharpening, sound and volumes, skip intros, custom keys).
 - **Local only for now** — Play works only when the site is opened on this computer.
-  Anywhere else (e.g. through the tunnel) the Play screen says it's in development.
+- **Coming-soon page** — visitors through the Cloudflare tunnel (play.dubedition.xyz)
+  get `coming_soon.html` instead of the site; this computer (127.0.0.1) gets the full
+  site. Set `MC3_PUBLIC_FULL=1` before starting `server.py` to serve the full site publicly.
+- **Password entry** — the coming-soon page has a password box. The right password sets
+  a 30-day cookie (shared across dubedition.xyz, www. and play.) that opens the full
+  site. The password is the one line in `site-password.txt` (git-ignored; or set
+  `MC3_ENTER_PASS`). It's re-read on every request: edit the file to change it, and
+  everyone who entered the old one is signed out. Delete the file to turn entry off.
+- **Stays online** — `keep-site-up.ps1` restarts `server.py` and the tunnel whenever
+  either stops (checked every 30 s; log in `site-watchdog.log`). "MC3 site.vbs" in the
+  Windows Startup folder starts it hidden at logon; delete that file to stop autostart.
 
 ## Run it
 
@@ -43,8 +53,8 @@ see `tunnel-config.yml`.
 Built by **clydejuniorscripts** — [GitHub](https://github.com/clydejuniorscripts) ·
 [X](https://x.com/clydejuniordev) · [itch.io](https://clydejuniorscripts.itch.io)
 
-Controller photos: Evan-Amos, public domain (Wikimedia Commons). Keyboard photo:
-"Apple Magic Keyboard – US" by Fletcher (remix by AGreuet), CC BY 4.0.
+Controller photos: Evan-Amos, public domain (Wikimedia Commons). Keyboard: original
+SVG illustration (this project).
 
 Not affiliated with Rockstar Games or Take-Two. Midnight Club is their trademark;
 this is a personal fan project.
