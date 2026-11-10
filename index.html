@@ -393,6 +393,18 @@
   .promptbar{height:auto;min-height:46px;padding-top:6px;padding-bottom:6px;align-items:center}
   .credits-logo{display:inline-flex;gap:6px;align-items:center}
 
+  /* ---------- road to launch (milestone checklist) ---------- */
+  .roadmap .rm-pct{font:400 11px var(--disp);text-transform:uppercase;letter-spacing:.5px;color:var(--gold)}
+  .rm-bar{height:8px;border-radius:var(--r-pill);background:rgba(255,255,255,.08);overflow:hidden;margin:2px 0 14px}
+  .rm-bar i{display:block;height:100%;width:0;border-radius:var(--r-pill);background:linear-gradient(90deg,#ffb032,#ff6a2c 60%,#e3001b);box-shadow:0 0 10px rgba(255,120,30,.6);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+  .rm-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:2px 22px}
+  @media(max-width:700px){.rm-list{grid-template-columns:1fr}}
+  .rm-list li{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--edge);font-size:13px;color:var(--dim)}
+  .rm-list li.done{color:#e7eef6}
+  .rm-ic{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;line-height:1;border:1px solid var(--line2);color:var(--mute)}
+  .rm-list li.done .rm-ic{background:var(--green);border-color:var(--green);color:#042313;font-weight:bold}
+  .rm-soon{font:400 8px var(--disp);text-transform:uppercase;color:#cdd3dc;background:#2a2f38;border-radius:var(--r-pill);padding:3px 7px;margin-left:auto}
+
   /* the Play Online hero: more cinematic */
   .ohero{border-radius:var(--r-lg);border:1px solid var(--edge);border-left:3px solid var(--red);box-shadow:var(--shadow-lg);padding:22px 24px;
     background:linear-gradient(120deg,rgba(227,0,27,.26),rgba(20,80,214,.2) 68%,rgba(8,10,14,.92))}
@@ -460,6 +472,8 @@
     var computed = Math.round(done / total * 100);
     var m = (location.search.match(/[?&]pct=(\d{1,3})/) || [])[1];
     var pct = Math.max(0, Math.min(100, m != null ? +m : computed));
+    window.MC3_MILESTONES = MILESTONES;                       // single source of truth for the on-page roadmap
+    window.MC3_LAUNCH = { pct: pct, done: done, total: total };
     var f = document.getElementById('tlfill'), l = document.getElementById('tlpct'), tl = document.getElementById('tl');
     tl.setAttribute('aria-valuenow', pct);
     tl.title = done + ' of ' + total + ' launch milestones done';
@@ -565,6 +579,11 @@
           <li><b>About 4 GB of free memory</b>: the game reserves it when it starts. If it ever won't start, close its tab and press Play again for a fresh one.</li>
           <li><b>Keep the game's tab in front</b>: it pauses while its tab is hidden.</li>
         </ul>
+      </div>
+      <div class="box roadmap">
+        <div class="shead"><h4 data-i18n="road.title">Road to launch</h4><span class="rm-pct" id="rm-pct"></span></div>
+        <div class="rm-bar"><i id="rm-fill"></i></div>
+        <ul class="rm-list" id="rm-list"></ul>
       </div>
     </section>
 
@@ -1113,6 +1132,9 @@
   // shorten "Support the Garage" -> "Support" across languages (menu + heading)
   var SUP={fr:"Soutien",de:"Unterstützen",it:"Sostieni",es:"Apoyar","pt-BR":"Apoiar",nl:"Steun",sv:"Stötta",da:"Støt",pl:"Wesprzyj",tr:"Destek ol",ru:"Поддержать",uk:"Підтримати",cs:"Podpořit",sk:"Podporiť",hu:"Támogatás",el:"Στήριξη",th:"สนับสนุน",ja:"支援",ko:"후원","zh-Hant":"支持"};
   for(var sl in SUP){ if(DICT[sl]) DICT[sl]["menu.support"]=SUP[sl]; }
+  // "Road to launch" heading (the milestone items stay in English)
+  var RD={fr:"Route vers le lancement",de:"Weg zum Launch",it:"Verso il lancio",es:"Camino al lanzamiento","pt-BR":"Rumo ao lançamento",nl:"Op weg naar de lancering",sv:"Vägen till lansering",da:"Vejen til lancering",pl:"Droga do premiery",tr:"Lansmana doğru",ru:"Путь к запуску",uk:"Шлях до запуску",cs:"Cesta ke spuštění",sk:"Cesta k spusteniu",hu:"Út a megjelenésig",el:"Προς την κυκλοφορία",th:"เส้นทางสู่การเปิดตัว",ja:"ローンチまでの道のり",ko:"출시까지","zh-Hant":"上線之路"};
+  for(var rl in RD){ if(DICT[rl]) DICT[rl]["road.title"]=RD[rl]; }
   var sel=document.getElementById('lang-pick');
   var nodes=[].slice.call(document.querySelectorAll('[data-i18n]'));
   var orig=nodes.map(function(el){return el.innerHTML;});
@@ -1137,6 +1159,22 @@
   var init=(saved&&(saved==='en'||DICT[saved]))?saved:detect();
   if(sel) sel.addEventListener('change',function(){apply(sel.value);});
   apply(init);
+})();
+</script>
+<script>
+/* Road to launch — render the milestone checklist from the same data the top bar uses. */
+(function(){
+  var d = window.MC3_MILESTONES, info = window.MC3_LAUNCH || {};
+  var list = document.getElementById('rm-list'); if (!list || !d) return;
+  list.innerHTML = d.map(function(m){
+    var done = m[1];
+    return '<li class="' + (done ? 'done' : '') + '"><span class="rm-ic">' + (done ? '✓' : '') + '</span><span>' +
+      m[0].replace(/&/g,'&amp;').replace(/</g,'&lt;') + '</span>' + (done ? '' : '<span class="rm-soon">soon</span>') + '</li>';
+  }).join('');
+  var p = document.getElementById('rm-pct');
+  if (p) p.textContent = (info.done||0) + ' / ' + (info.total||d.length) + '  ·  ' + (info.pct||0) + '%';
+  var f = document.getElementById('rm-fill');
+  if (f) requestAnimationFrame(function(){ requestAnimationFrame(function(){ f.style.width = (info.pct||0) + '%'; }); });
 })();
 </script>
 </body>
