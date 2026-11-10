@@ -327,6 +327,84 @@
   .needs{margin-top:14px}
   .needs .credlist{margin-bottom:0}
   #gamelink{margin:8px 0 0}
+
+  /* ======================================================================
+     FRIENDLY MODERN REFRESH (2026) — softer radii, layered surfaces, depth.
+     Additive overrides; keeps the MC3 identity (red/gold, skewed badges,
+     city backdrop) and every JS hook (.mi/.pn/data-item/data-i18n/ids).
+     ====================================================================== */
+  :root{
+    --r:12px; --r-sm:8px; --r-lg:18px; --r-pill:999px;
+    --surf:rgba(16,19,26,.72); --surf-2:rgba(24,28,37,.66);
+    --edge:rgba(255,255,255,.07);
+    --shadow:0 10px 34px -14px rgba(0,0,0,.72);
+    --shadow-lg:0 24px 64px -22px rgba(0,0,0,.82);
+  }
+  /* a little more air */
+  .app{gap:0 52px}
+  .pn{max-width:960px}
+  .panels{padding-top:30px}
+
+  /* section headers: thin brand rule, clearer scale */
+  .pnhead{border-bottom:1px solid rgba(227,0,27,.55);padding-bottom:14px;margin-bottom:20px}
+  .pnhead h2{font-size:22px;letter-spacing:.6px}
+
+  /* cards: rounded, layered, lifted, frosted */
+  .box{background:var(--surf);border:1px solid var(--edge);border-radius:var(--r);box-shadow:var(--shadow);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);padding:18px 20px}
+
+  /* buttons: flat + friendly, rounded, lift on hover */
+  .btn{border-radius:var(--r-sm);border:1px solid var(--edge);letter-spacing:.5px;
+    background:linear-gradient(180deg,#2b2f38,#191c22);box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 6px 16px -9px rgba(0,0,0,.6);
+    transition:transform .12s ease,background .15s,border-color .15s,box-shadow .15s}
+  .btn:hover{transform:translateY(-1px);border-color:#5b6170;background:linear-gradient(180deg,#343945,#20242c);color:var(--gold)}
+  .btn:active{transform:translateY(0)}
+  .btn.primary{background:linear-gradient(180deg,#ff3347,#d40022);border-color:rgba(255,120,132,.55)}
+  .btn.primary:hover{background:linear-gradient(180deg,#ff2a42,#e30022);color:#fff;box-shadow:0 12px 28px -12px rgba(227,0,27,.85)}
+
+  /* top bar: one cohesive frosted pill cluster */
+  .topbar{top:16px;left:18px;gap:0;padding:4px;background:rgba(0,0,0,.6);border:1px solid var(--edge);border-radius:var(--r-pill);
+    box-shadow:var(--shadow);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .tb-discord{border:0;border-radius:var(--r-pill);padding:9px 16px}
+  .tb-lang{background:transparent;border:0;border-left:1px solid var(--edge);border-radius:0;padding:8px 12px 8px 11px}
+  .tb-lang:hover{color:var(--gold)}
+  .herolive{top:16px;right:18px;border-radius:var(--r-pill);background:rgba(0,0,0,.6);border:1px solid var(--edge);padding:8px 14px;
+    box-shadow:var(--shadow);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+
+  /* the Play Online hero: more cinematic */
+  .ohero{border-radius:var(--r-lg);border:1px solid var(--edge);border-left:3px solid var(--red);box-shadow:var(--shadow-lg);padding:22px 24px;
+    background:linear-gradient(120deg,rgba(227,0,27,.26),rgba(20,80,214,.2) 68%,rgba(8,10,14,.92))}
+  .ohero h3{margin-top:10px;font-size:clamp(22px,2.6vw,32px)}
+  .oh-tag{letter-spacing:.18em}
+  .oh-actions{gap:12px}
+  .oh-actions .btn{padding:12px 24px;font-size:12.5px}
+
+  /* stat tiles: rounded, bolder numbers */
+  .oh-stats{gap:12px;margin-top:18px}
+  .ost{border-radius:var(--r-sm);background:rgba(0,0,0,.42);border:1px solid var(--edge);border-top-width:2px;padding:13px 16px}
+  .ost b{font-size:30px}
+
+  /* solo divider + step cards */
+  .solohead{margin-top:6px;padding-top:14px;border-top:1px solid var(--edge)}
+  .s3{border-radius:var(--r);border:1px solid var(--edge);border-top:3px solid var(--gold);box-shadow:var(--shadow);transition:transform .12s ease,border-color .15s}
+  .s3:hover{transform:translateY(-2px)}
+  .s3.final{border-top-color:var(--red)}
+
+  /* play stage */
+  .stage{border-radius:var(--r);border:1px solid var(--edge);box-shadow:var(--shadow)}
+
+  /* settings / controls surfaces, inputs, chips */
+  .tab{border-radius:var(--r-sm) var(--r-sm) 0 0}
+  .seg{border-radius:var(--r-sm);background:rgba(0,0,0,.55)}
+  .seg button{border-radius:calc(var(--r-sm) - 2px)}
+  .sinput{border-radius:var(--r-sm);background:rgba(0,0,0,.5)}
+  .dtile{border-radius:var(--r-sm)}
+  .soon{border-radius:var(--r-pill)}
+  .toast{border-radius:var(--r-sm);box-shadow:var(--shadow-lg)}
+  .addr,.tryit{border-radius:var(--r-sm)}
+  kbd,.kbtn{border-radius:5px}
+
+  /* nav rows: gentle rounding on the active slab */
+  .mi{border-radius:0 var(--r-sm) var(--r-sm) 0}
 </style>
 </head>
 <body>
