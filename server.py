@@ -5,9 +5,12 @@ The game itself no longer runs here: Play opens the in-browser (WebAssembly) bui
 which each player runs in their own tab, served by the port's own server on port 8099.
 Localhost only; expose online with the Cloudflare tunnel (tunnel-config.yml).
 
-Open to everyone — no login and no password (removed at the owner's request). Every
-visitor gets the full site; Play still runs only on localhost (through the tunnel the
-Play screen shows "in development", handled client-side in index.html).
+Open to everyone — no login and no password. Every visitor gets the full site; Play
+still runs only on localhost / the hosted build (the Play screen handles that client-side).
+
+Security headers are set on every response (HSTS, nosniff, Referrer-Policy, a CSP that
+allows exactly what the page uses, etc.). Requests that reached us over plain HTTP through
+the Cloudflare tunnel are redirected to HTTPS (belt-and-suspenders with "Always Use HTTPS").
 """
 import os
 from aiohttp import web
@@ -16,6 +19,43 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 INDEX = os.path.join(HERE, "index.html")
 SKYLINE = os.path.join(HERE, "assets", "skyline.jpg")
 
+# Content-Security-Policy — self, plus the exact external origins the page uses:
+#   scripts: inline + qrcodejs on cdnjs · styles: inline + Google Fonts CSS · fonts: gstatic
+#   images: self + data: (favicon/QR) · connect: the relay (prod wss + local dev :8090)
+# No upgrade-insecure-requests, so the localhost dev relay (http/ws :8090) keeps working.
+CSP = (
+    "default-src 'self'; "
+    "base-uri 'self'; "
+    "form-action 'self'; "
+    "frame-ancestors 'none'; "
+    "object-src 'none'; "
+    "img-src 'self' data:; "
+    "font-src 'self' https://fonts.gstatic.com; "
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+    "script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://static.cloudflareinsights.com; "
+    "connect-src 'self' https://cloudflareinsights.com https://relay.dubedition.xyz wss://relay.dubedition.xyz "
+    "http://localhost:8090 ws://localhost:8090 http://127.0.0.1:8090 ws://127.0.0.1:8090"
+)
+SECURITY_HEADERS = {
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "X-Frame-Options": "DENY",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), browsing-topics=()",
+    "Content-Security-Policy": CSP,
+}
+
+@web.middleware
+async def security(request, handler):
+    # If a visitor reached the tunnel over plain HTTP, send them to HTTPS.
+    if request.headers.get("X-Forwarded-Proto", "").lower() == "http":
+        host = request.headers.get("Host", "dubedition.xyz")
+        raise web.HTTPMovedPermanently("https://" + host + request.rel_url.human_repr())
+    resp = await handler(request)
+    for k, v in SECURITY_HEADERS.items():
+        resp.headers.setdefault(k, v)
+    return resp
+
 async def index(request):
     return web.FileResponse(INDEX, headers={"Cache-Control": "no-cache"})
 
@@ -23,11 +63,11 @@ async def skyline(request):
     return web.FileResponse(SKYLINE, headers={"Cache-Control": "public, max-age=86400"})
 
 def main():
-    app = web.Application()
+    app = web.Application(middlewares=[security])
     app.router.add_get("/", index)
     if os.path.exists(SKYLINE):
         app.router.add_get("/skyline.jpg", skyline)
-    print("serving on http://127.0.0.1:8088  (localhost only · open, no password)")
+    print("serving on http://127.0.0.1:8088  (localhost only · open · security headers on)")
     web.run_app(app, host="127.0.0.1", port=8088, print=None)
 
 if __name__ == "__main__":
