@@ -615,6 +615,11 @@
   // anywhere else the Play screen says the browser version is still in development.
   const H=location.hostname;
   const LOCAL=!H||H==='localhost'||H==='127.0.0.1'||H==='[::1]'||H.endsWith('.localhost');
+  const PROD=H==='dubedition.xyz'||H.endsWith('.dubedition.xyz');   // the hosted build
+  const PLAYABLE=LOCAL||PROD;                                       // Play is live here
+  // Where the game and relay live: localhost in dev, the tunnelled subdomains in prod.
+  const GAME_ORIGIN=LOCAL?('http://'+(H||'localhost')+':8099/'):'https://game.dubedition.xyz/';
+  const RELAY_DEF=LOCAL?'':'wss://relay.dubedition.xyz';
   function gameParams(online){ const p=new URLSearchParams();
     if(GS.scale!==GDEF.scale) p.set('RECOMP_GL_SCALE',GS.scale);
     if(GS.fill!==GDEF.fill) p.set('RECOMP_GL_FILL',GS.fill);
@@ -631,21 +636,21 @@
     // "Play together" bridge; blank room = the shared server (the game already defaults to room "mc3").
     // RECOMP_NET_LINK=1 turns on the title's own System Link network stack (experimental).
     // PLAY_ONLINE=1 asks the build to drop straight into the shared free-roam world on boot.
-    if(online){ if(GS.relay) p.set('RELAY',GS.relay); if(GS.room) p.set('ROOM',GS.room);
+    if(online){ const relay=GS.relay||RELAY_DEF; if(relay) p.set('RELAY',relay); if(GS.room) p.set('ROOM',GS.room);
       if(GS.netlink) p.set('RECOMP_NET_LINK','1'); p.set('PLAY_ONLINE','1'); }
     return p.toString(); }
-  const gameBase=()=>'http://'+(H||'localhost')+':8099/';
+  const gameBase=()=>GAME_ORIGIN;
   function gameURL(online){ const q=gameParams(online); return gameBase()+(q?'?'+q:''); }
 
   function setLive(text,cls){ $('herolive').className='herolive'+(cls?' '+cls:''); $('herolivetx').textContent=text; }
-  if(LOCAL){ setLive('Browser version · test build','open'); $('gamelink').textContent='Play opens the game at '+gameBase()+' in a new tab.'; }
+  if(PLAYABLE){ setLive(LOCAL?'Browser version · test build':'Browser version · live','open'); $('gamelink').textContent='Play opens the game at '+gameBase()+' in a new tab.'; }
   else { setLive('Browser version · in development','busy'); $('ov-idle').hidden=true; $('ov-soon').hidden=false; $('stage').classList.add('locked'); $('s3playt').textContent='Coming soon'; $('s3play').querySelector('b+span').textContent='Play opens right here once the browser version is ready.';
     const ohm=$('oh-meta'); if(ohm) ohm.textContent='Opens once the browser version is public.'; }
 
   // Opens a NEW tab each time: the game reserves 4 GB, and a fresh tab is what fixes "cannot grow the memory".
   let lastOpen=0;
   function launch(online){
-    if(!LOCAL){ goto('play'); flash("The browser version isn't public yet."); return; }
+    if(!PLAYABLE){ goto('play'); flash("The browser version isn't public yet."); return; }
     if(Date.now()-lastOpen<4000) return; lastOpen=Date.now();
     const url=gameURL(online), w=window.open(url,'_blank');
     const msg=online?(GS.room?('Opening your private room: '+GS.room+'…'):'Dropping you into the shared city…'):'The game opened in a new tab.';
@@ -678,7 +683,7 @@
   function hints(){ const pad=padConnected(), ps=PREF.labels==='ps';
     const A=pad?(ps?'✕':'A'):'Enter', B=pad?(ps?'○':'B'):'Esc';
     const h=level==='panel'?[[pad?'↑↓':'Tab','Move'],[A,'Select'],[B,'Back']].concat(pad?[[ps?'L1/R1':'LB/RB','Tabs']]:[])
-      : [['↑↓','Navigate'],[A,'Select']].concat(pad&&LOCAL?[[ps?'Options':'Start','Play']]:[]);
+      : [['↑↓','Navigate'],[A,'Select']].concat(pad&&PLAYABLE?[[ps?'Options':'Start','Play']]:[]);
     $('hints').innerHTML=h.map(([k,v])=>'<span><kbd>'+k+'</kbd>'+v+'</span>').join(''); }
 
   // ---------- keyboard: drives this menu (the game reads the keyboard itself, in its own tab) ----------
@@ -754,7 +759,7 @@
     const relay=GS.relay||('ws://'+(H||'localhost')+':8090');
     const where=GS.room?('Private room "'+GS.room+'"'):'The shared public city';
     const st=$('online-status'); if(st) st.innerHTML='<b>'+where+'</b>'+(GS.relay?(' · via '+GS.relay):'');
-    const m=$('oh-meta'); if(m) m.innerHTML=!LOCAL?'Opens once the browser version is public.':(GS.room?('Crew room: <b>'+GS.room+'</b>'):'Shared server · everyone welcome');
+    const m=$('oh-meta'); if(m) m.innerHTML=!PLAYABLE?'Opens once the browser version is public.':(GS.room?('Crew room: <b>'+GS.room+'</b>'):'Shared server · everyone welcome');
   }
   function onlineInput(id,key,clean){ const el=$(id); if(!el) return;
     const draw=()=>{ if(document.activeElement!==el) el.value=GS[key]||''; };
