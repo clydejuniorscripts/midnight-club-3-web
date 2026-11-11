@@ -567,6 +567,40 @@
     .sinput,.tb-lang{font-size:16px}
   }
 
+  /* ---------- top bar: playing-now counter + What's new ---------- */
+  .tb-now{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:7px 13px;border-radius:var(--r-pill);border:1px solid rgba(63,224,138,.42);background:rgba(0,0,0,.55);
+    color:#dff7ea;font:400 10px var(--disp);text-transform:uppercase;letter-spacing:.06em;text-decoration:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .tb-now:hover{border-color:var(--green);color:#fff}
+  .tb-now b{font:400 12.5px var(--disp);color:#fff}
+  .tb-now .dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 2s ease-in-out infinite}
+  .newsdd{position:relative}
+  .tb-new{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:7px 14px;border-radius:var(--r-pill);border:1px solid var(--edge);background:rgba(0,0,0,.55);
+    color:#e6ebf2;font:400 10px var(--disp);text-transform:uppercase;letter-spacing:.06em;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .tb-new:hover,.tb-new[aria-expanded="true"]{border-color:var(--gold);color:#fff}
+  .tb-new svg{flex:none;width:15px;height:15px;fill:none;stroke:var(--gold);stroke-width:1.9;stroke-linecap:round}
+  .tb-dot{position:absolute;top:2px;right:4px;width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px #0b0d12,0 0 8px rgba(227,0,27,.9)}
+  .newspanel{position:absolute;right:0;top:calc(100% + 8px);z-index:60;width:min(390px,calc(100vw - 24px));max-height:min(72vh,560px);overflow:auto;padding-bottom:6px;
+    background:#0d1016;border:1px solid rgba(255,255,255,.14);border-radius:var(--r);box-shadow:var(--shadow-lg);scrollbar-width:thin}
+  .np-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 10px 10px 16px;background:#0d1016;border-bottom:1px solid var(--edge)}
+  .np-head h2{margin:0;font:400 13px var(--disp);text-transform:uppercase;letter-spacing:.06em;color:var(--gold)}
+  .np-x{flex:none;width:34px;height:34px;border:0;border-radius:var(--r-sm);background:none;color:#cfd5de;font:22px/1 var(--body);cursor:pointer}
+  .np-x:hover{background:rgba(255,255,255,.08);color:#fff}
+  .np-list{list-style:none;margin:0;padding:0 16px}
+  .np-day{margin:14px 0 2px;font:400 10px var(--disp);text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+  .np-item{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--edge);font-size:14px;line-height:1.45;color:#dfe5ee}
+  .np-item::before{content:"";flex:none;width:7px;height:7px;margin-top:7px;border-radius:50%;background:#3a3f48}
+  .np-item.unread::before{background:var(--red);box-shadow:0 0 6px rgba(227,0,27,.8)}
+  .np-tx{flex:1 1 auto;min-width:0}
+  .np-tag{flex:none;margin-top:2px;font:400 8.5px var(--disp);text-transform:uppercase;letter-spacing:.08em;color:#fff;background:var(--red);border-radius:var(--r-pill);padding:3px 8px}
+  @media(pointer:coarse){ .tb-now,.tb-new{min-height:44px} }
+  @media(max-width:560px){
+    .tb-now .lbl,.tb-new .lbl,#ld-name{display:none}
+    .tb-now{padding:8px 11px}
+    .tb-new{padding:8px 12px}
+    .newspanel{position:fixed;left:12px;right:12px;top:62px;width:auto;max-height:calc(100vh - 80px)}
+  }
+  @media(max-width:420px){ .tb-launch{display:none} }
+
   /* ---------- narrow screens: the page scrolls, the menu becomes a sticky tab row ---------- */
   @media(max-width:1100px){
     :root{--pad:24px}
@@ -670,7 +704,15 @@
 <header class="sitebar" id="topbar">
   <div class="herolive" id="herolive"><span class="dot"></span><span id="herolivetx">Browser version</span></div>
   <a class="tb-launch" id="tb-launch" href="#road" title="See the road to launch"></a>
+  <a class="tb-now" id="tb-now" href="#play" title="Drivers on the server right now" hidden><span class="dot" aria-hidden="true"></span><b id="tb-now-n">0</b><span class="lbl" data-i18n="now.label">playing now</span></a>
   <span class="sb-gap"></span>
+  <div class="newsdd" id="newsdd">
+    <button type="button" class="tb-new" id="tb-new" aria-haspopup="dialog" aria-expanded="false" aria-controls="newspanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg><span class="lbl" data-i18n="news.btn">What's new</span><i class="tb-dot" id="tb-new-dot" hidden></i></button>
+    <div class="newspanel" id="newspanel" role="dialog" aria-labelledby="np-title" hidden>
+      <div class="np-head"><h2 id="np-title" data-i18n="news.btn">What's new</h2><button type="button" class="np-x" id="np-x" aria-label="Close">&times;</button></div>
+      <ol class="np-list" id="np-list"></ol>
+    </div>
+  </div>
   <div class="langdd" id="langdd">
     <button type="button" class="tb-lang" id="ld-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Language"><img class="flag" id="ld-flag" alt="" width="20" height="15"><span id="ld-name">English</span><svg class="ld-caret" viewBox="0 0 12 8" width="10" height="7" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <ul class="ld-list" id="ld-list" role="listbox" aria-label="Language" hidden></ul>
@@ -1259,25 +1301,27 @@
     flash(GS.room?('Invite copied — share room code: '+GS.room):'Set a room code first, then copy the invite.'); };
   const or=$('gsonlinereset'); if(or) or.onclick=()=>{ GS.relay=''; GS.room=''; GS.netlink=false; saveGS(); updateOnline(); flash('Online settings reset to the shared server.'); };
 
-  // ---------- live "Playing now" counts, straight from the relay (/players, CORS open) ----------
+  // ---------- live "Playing now" counts, straight from the relay (/online, CORS open) ----------
   // total = everyone on the server · free roam = the shared city room "mc3" · the rest = races + private rooms.
   const SHARED_ROOM='mc3';
   const relayHttp=()=>(GS.relay||RELAY_DEF||('ws://'+(H||'localhost')+':8090')).replace(/^ws/,'http').replace(/\/+$/,'');
+  // GET /online (relay social layer: {online, roaming, races, lobbies}, real players only) is the source;
+  // the older GET /players is the fallback for a relay without it.
+  const relayJSON=async p=>{ const ctrl=new AbortController(), to=setTimeout(()=>ctrl.abort(),4000);
+    try{ const r=await fetch(relayHttp()+p,{cache:'no-store',signal:ctrl.signal}); if(!r.ok) throw 0; return await r.json(); } finally{ clearTimeout(to); } };
   async function pollStats(){
     try{
-      const ctrl=new AbortController(); const to=setTimeout(()=>ctrl.abort(),4000);
-      const res=await fetch(relayHttp()+'/players',{cache:'no-store',signal:ctrl.signal}); clearTimeout(to);
-      if(!res.ok) throw 0;
-      const d=await res.json();
-      const total=d.players|0;
-      const shared=(d.rooms||[]).find(r=>r.id===SHARED_ROOM);
-      const roam=shared?(shared.count|0):0;
+      let total,roam;
+      try{ const o=await relayJSON('/online'); if(typeof o.online!=='number') throw 0; total=o.online|0; roam=Math.min(total,o.roaming|0); }
+      catch(_){ const d=await relayJSON('/players'); total=d.players|0; const shared=(d.rooms||[]).find(r=>r.id===SHARED_ROOM); roam=shared?(shared.count|0):0; }
       const race=Math.max(0,total-roam);
       $('st-total').textContent=total; $('st-roam').textContent=roam; $('st-race').textContent=race;
       $('oh-stats').hidden=false; $('oh-stats-note').hidden=true;
-    }catch(e){ $('oh-stats').hidden=true; $('oh-stats-note').hidden=false; }
+      $('tb-now-n').textContent=total; $('tb-now').hidden=false;   // top-bar counter (real drivers; bots excluded)
+    }catch(e){ $('oh-stats').hidden=true; $('oh-stats-note').hidden=false; $('tb-now').hidden=true; }
   }
   pollStats(); setInterval(pollStats,10000);
+  $('tb-now').onclick=e=>{ e.preventDefault(); goto('play'); const c=$('ohero'); if(c) c.scrollIntoView({block:'start',behavior:'smooth'}); };
 
   const savePref=()=>LS.set('mc3.prefs',PREF);
   const KEYLABEL={accel:'Accelerate',brake:'Brake / reverse',left:'Steer left',right:'Steer right',hand:'Handbrake',accept:'Accept / start',cam:'Camera view',bbtn:'Look behind',xbtn:'Special',rb:'Horn',lb:'Radio wheel',radio:'Radio',radioNext:'Next station',radioPrev:'Prev station',headlight:'Headlights',pause:'Pause',back:'Back'};
@@ -1406,6 +1450,12 @@
     "zh-Hant":["使用者名稱", "國旗", "車隊", "選填", "車輛", "上次開的車", "不顯示國旗", "最多 10 個英數字、空格或 _。全城的人都會在你的車上方看到名稱、國旗與車隊。如果你的存檔還沒有該車輛，就開你現有的車。", "你的名稱", "車隊名稱"]
   };
   for(var dl in DRVT){ if(DICT[dl]) DRVT[dl].forEach(function(v,i){ DICT[dl][DRVK[i]]=v; }); }
+  // top bar: playing-now counter and What's new
+  var TBK={
+    "now.label":{"fr": "en jeu", "de": "gerade im Spiel", "it": "in gioco ora", "es": "jugando ahora", "pt-BR": "jogando agora", "nl": "nu aan het spelen", "sv": "spelar nu", "da": "spiller nu", "pl": "teraz w grze", "tr": "şu an oynuyor", "ru": "сейчас в игре", "uk": "зараз у грі", "cs": "teď ve hře", "sk": "teraz v hre", "hu": "most játszik", "el": "παίζουν τώρα", "th": "กำลังเล่นอยู่", "ja": "人がプレイ中", "ko": "명 플레이 중", "zh-Hant": "人正在遊玩"},
+    "news.btn":{"fr": "Nouveautés", "de": "Neuigkeiten", "it": "Novità", "es": "Novedades", "pt-BR": "Novidades", "nl": "Wat is er nieuw", "sv": "Nyheter", "da": "Nyheder", "pl": "Co nowego", "tr": "Yenilikler", "ru": "Что нового", "uk": "Що нового", "cs": "Novinky", "sk": "Novinky", "hu": "Újdonságok", "el": "Τι νέο υπάρχει", "th": "มีอะไรใหม่", "ja": "新着情報", "ko": "새로운 소식", "zh-Hant": "最新消息"}
+  };
+  for(var tk in TBK){ for(var tl in TBK[tk]){ if(DICT[tl]) DICT[tl][tk]=TBK[tk][tl]; } }
   // [code, native name, flag country]
   var LANGS=[["en","English","us"],["fr","Français","fr"],["de","Deutsch","de"],["it","Italiano","it"],["es","Español","es"],["pt-BR","Português (Brasil)","br"],["nl","Nederlands","nl"],["sv","Svenska","se"],["da","Dansk","dk"],["pl","Polski","pl"],["tr","Türkçe","tr"],["ru","Русский","ru"],["uk","Українська","ua"],["cs","Čeština","cz"],["sk","Slovenčina","sk"],["hu","Magyar","hu"],["el","Ελληνικά","gr"],["th","ไทย","th"],["ja","日本語","jp"],["ko","한국어","kr"],["zh-Hant","繁體中文","tw"]];
   // visitor country (ISO 3166) -> site language; countries not listed keep the browser's language
@@ -1509,6 +1559,63 @@
   var tb = document.getElementById('tb-launch');
   if (tb) { tb.textContent = (info.pct||0) >= 100 ? 'Live' : (info.pct||0) + '% to launch';
     tb.onclick = function (e) { e.preventDefault(); if (window.goto) goto('play'); var r = document.getElementById('road'); if (r) { r.open = true; r.scrollIntoView({ block: 'start', behavior: 'smooth' }); } }; }
+})();
+</script>
+<script>
+/* What's new — newest first. To add an entry, put it at the TOP with a higher id
+   (YYYY-MM-DD-NN): visitors who haven't seen it get the red dot. Text per language,
+   English ("en") is the fallback. */
+(function(){
+  var NEWS=[
+    {"id":"2026-11-11-07","t":{"en":"Play Online in one step: pick your name, flag, crew and car here, then drop straight into San Diego.","fr":"Jouer en ligne en une étape : choisis ici ton pseudo, ton drapeau, ton crew et ta voiture, puis débarque direct à San Diego.","de":"Online spielen in einem Schritt: Name, Flagge, Crew und Auto hier wählen und direkt in San Diego landen.","it":"Gioca online in un solo passo: scegli qui nome, bandiera, crew e auto, poi entri subito a San Diego.","es":"Juega en línea en un paso: elige aquí tu nombre, bandera, crew y coche, y aparece directo en San Diego.","pt-BR":"Jogar online em um passo: escolha aqui seu nome, bandeira, crew e carro e caia direto em San Diego.","nl":"Online spelen in één stap: kies hier je naam, vlag, crew en auto en je staat meteen in San Diego.","sv":"Spela online i ett steg: välj namn, flagga, gäng och bil här och hamna direkt i San Diego.","da":"Spil online i ét trin: vælg navn, flag, crew og bil her, og land direkte i San Diego.","pl":"Gra online w jednym kroku: wybierz tu nazwę, flagę, ekipę i auto i od razu jesteś w San Diego.","tr":"Tek adımda çevrimiçi oyna: adını, bayrağını, ekibini ve arabanı burada seç, doğrudan San Diego'ya in.","ru":"Игра онлайн в один шаг: выберите здесь ник, флаг, команду и машину — и сразу в Сан-Диего.","uk":"Гра онлайн в один крок: оберіть тут нік, прапор, команду й авто — і одразу в Сан-Дієго.","cs":"Hra online na jeden krok: tady si vyber jméno, vlajku, partu a auto a hned jsi v San Diegu.","sk":"Hra online na jeden krok: tu si vyber meno, vlajku, partiu a auto a hneď si v San Diegu.","hu":"Online játék egy lépésben: itt választasz nevet, zászlót, csapatot és autót, és máris San Diegóban vagy.","el":"Online σε ένα βήμα: διάλεξε εδώ όνομα, σημαία, crew και αυτοκίνητο και βρίσκεσαι κατευθείαν στο Σαν Ντιέγκο.","th":"เล่นออนไลน์ได้ในขั้นตอนเดียว: เลือกชื่อ ธง ทีม และรถที่นี่ แล้วลงซานดิเอโกได้ทันที","ja":"オンラインプレイがワンステップに：ここで名前・国旗・クルー・車を選べば、そのままサンディエゴへ。","ko":"온라인 플레이가 한 번에: 여기서 이름, 국기, 크루, 차를 고르면 바로 샌디에이고로 출발합니다.","zh-Hant":"一步進入線上遊玩：在這裡選好名稱、國旗、車隊和車輛，直接進入聖地牙哥。"}},
+    {"id":"2026-11-11-06","t":{"en":"Other drivers now show up as real cars, with their name, flag and crew on the roof.","fr":"Les autres pilotes apparaissent désormais comme de vraies voitures, avec pseudo, drapeau et crew sur le toit.","de":"Andere Fahrer erscheinen jetzt als echte Autos, mit Name, Flagge und Crew auf dem Dach.","it":"Gli altri piloti ora appaiono come auto vere, con nome, bandiera e crew sul tetto.","es":"Los demás pilotos ya aparecen como coches de verdad, con nombre, bandera y crew sobre el techo.","pt-BR":"Os outros pilotos agora aparecem como carros de verdade, com nome, bandeira e crew no teto.","nl":"Andere rijders verschijnen nu als echte auto's, met naam, vlag en crew op het dak.","sv":"Andra förare syns nu som riktiga bilar, med namn, flagga och gäng på taket.","da":"Andre kørere vises nu som rigtige biler med navn, flag og crew på taget.","pl":"Inni kierowcy są teraz widoczni jako prawdziwe auta, z nazwą, flagą i ekipą na dachu.","tr":"Diğer sürücüler artık gerçek arabalar olarak görünüyor; adları, bayrakları ve ekipleri tavanda.","ru":"Другие гонщики теперь видны как настоящие машины — с ником, флагом и командой над крышей.","uk":"Інші гонщики тепер видно як справжні авто — з ніком, прапором і командою над дахом.","cs":"Ostatní řidiči jsou teď vidět jako skutečná auta, se jménem, vlajkou a partou na střeše.","sk":"Ostatní vodiči sú teraz vidieť ako skutočné autá, s menom, vlajkou a partiou na streche.","hu":"A többi versenyző mostantól igazi autóként látszik, a tetőn névvel, zászlóval és csapattal.","el":"Οι άλλοι οδηγοί φαίνονται πλέον ως αληθινά αυτοκίνητα, με όνομα, σημαία και crew στην οροφή.","th":"ผู้เล่นคนอื่นจะแสดงเป็นรถคันจริงแล้ว พร้อมชื่อ ธง และทีมบนหลังคา","ja":"他のドライバーが本物の車で表示されるように。屋根の上に名前・国旗・クルーが出ます。","ko":"다른 드라이버가 이제 진짜 차로 보이고, 지붕 위에 이름, 국기, 크루가 표시됩니다.","zh-Hant":"其他車手現在會以真正的車輛出現，車頂上顯示名稱、國旗與車隊。"}},
+    {"id":"2026-11-11-05","t":{"en":"Free-roam chat: text, voice and quick-chat phrases, plus crews and friends with private messages.","fr":"Chat en roam libre : texte, voix et phrases rapides, plus les crews et les amis avec messages privés.","de":"Chat im freien Fahren: Text, Sprache und Schnellnachrichten, dazu Crews und Freunde mit privaten Nachrichten.","it":"Chat in giro libero: testo, voce e frasi rapide, più crew e amici con messaggi privati.","es":"Chat en rueda libre: texto, voz y frases rápidas, además de crews y amigos con mensajes privados.","pt-BR":"Chat no mundo livre: texto, voz e frases rápidas, além de crews e amigos com mensagens privadas.","nl":"Chat tijdens vrij rondrijden: tekst, spraak en snelle zinnen, plus crews en vrienden met privéberichten.","sv":"Chatt i fri körning: text, röst och snabbfraser, plus gäng och vänner med privata meddelanden.","da":"Chat i fri kørsel: tekst, stemme og hurtige beskeder, plus crews og venner med private beskeder.","pl":"Czat w swobodnej jeździe: tekst, głos i szybkie zwroty, a do tego ekipy i znajomi z prywatnymi wiadomościami.","tr":"Serbest dolaşımda sohbet: yazı, ses ve hızlı mesajlar; ayrıca ekipler ve özel mesajlı arkadaşlar.","ru":"Чат в свободной езде: текст, голос и быстрые фразы, а ещё команды и друзья с личными сообщениями.","uk":"Чат у вільній їзді: текст, голос і швидкі фрази, а ще команди й друзі з особистими повідомленнями.","cs":"Chat ve volné jízdě: text, hlas a rychlé fráze, k tomu party a přátelé se soukromými zprávami.","sk":"Chat vo voľnej jazde: text, hlas a rýchle frázy, k tomu partie a priatelia so súkromnými správami.","hu":"Csevegés szabad száguldás közben: szöveg, hang és gyorsüzenetek, plusz csapatok és barátok privát üzenetekkel.","el":"Chat στην ελεύθερη οδήγηση: κείμενο, φωνή και γρήγορες φράσεις, μαζί με crews και φίλους με ιδιωτικά μηνύματα.","th":"แชทในฟรีโรม: ข้อความ เสียง และวลีด่วน พร้อมทีมและเพื่อนที่ส่งข้อความส่วนตัวได้","ja":"フリーロームでチャット：テキスト、ボイス、クイックチャット。クルーとフレンド（個別メッセージ付き）も。","ko":"자유 주행 채팅: 텍스트, 음성, 빠른 채팅 문구와 함께 크루, 친구, 개인 메시지까지.","zh-Hant":"自由馳騁聊天：文字、語音與快捷短語，另有車隊和可傳私訊的好友。"}},
+    {"id":"2026-11-11-04","t":{"en":"Faster start: the game goes straight to the main menu and preloads what Play Online needs.","fr":"Démarrage plus rapide : le jeu va directement au menu principal et précharge ce qu'il faut pour jouer en ligne.","de":"Schnellerer Start: Das Spiel geht direkt ins Hauptmenü und lädt vorab, was Online spielen braucht.","it":"Avvio più veloce: il gioco va subito al menu principale e precarica ciò che serve per giocare online.","es":"Arranque más rápido: el juego va directo al menú principal y precarga lo que necesita el juego en línea.","pt-BR":"Início mais rápido: o jogo vai direto ao menu principal e pré-carrega o que o modo online precisa.","nl":"Sneller starten: het spel gaat direct naar het hoofdmenu en laadt vooraf wat online spelen nodig heeft.","sv":"Snabbare start: spelet går direkt till huvudmenyn och förladdar det som onlinespel behöver.","da":"Hurtigere start: spillet går direkte til hovedmenuen og forudindlæser det, onlinespil skal bruge.","pl":"Szybszy start: gra przechodzi prosto do menu głównego i wcześniej wczytuje to, czego potrzebuje gra online.","tr":"Daha hızlı başlangıç: oyun doğrudan ana menüye geçer ve çevrimiçi oyun için gerekenleri önceden yükler.","ru":"Быстрее старт: игра сразу открывает главное меню и заранее загружает всё нужное для онлайна.","uk":"Швидший старт: гра одразу відкриває головне меню й заздалегідь вантажить усе потрібне для онлайну.","cs":"Rychlejší start: hra jde rovnou do hlavního menu a předem načte, co potřebuje hra online.","sk":"Rýchlejší štart: hra ide rovno do hlavného menu a vopred načíta, čo potrebuje hra online.","hu":"Gyorsabb indulás: a játék egyenesen a főmenübe visz, és előre betölti, ami az online játékhoz kell.","el":"Πιο γρήγορη εκκίνηση: το παιχνίδι πάει κατευθείαν στο κύριο μενού και προφορτώνει ό,τι χρειάζεται το online.","th":"เริ่มเร็วขึ้น: เกมเข้าเมนูหลักทันที และโหลดสิ่งที่โหมดออนไลน์ต้องใช้ไว้ล่วงหน้า","ja":"起動が速く：メインメニューへ直行し、オンラインプレイに必要なデータを先読みします。","ko":"더 빠른 시작: 바로 메인 메뉴로 가고, 온라인 플레이에 필요한 것을 미리 불러옵니다.","zh-Hant":"啟動更快：遊戲直接進入主選單，並預先載入線上遊玩所需的資料。"}},
+    {"id":"2026-11-11-03","t":{"en":"Back up your saves: download or import them as a .zip, with automatic backups (M menu).","fr":"Sauvegarde tes parties : télécharge-les ou importe-les en .zip, avec des copies automatiques (menu M).","de":"Spielstände sichern: als .zip herunterladen oder importieren, mit automatischen Backups (M-Menü).","it":"Fai il backup dei salvataggi: scaricali o importali come .zip, con backup automatici (menu M).","es":"Respalda tus partidas: descárgalas o impórtalas en .zip, con copias automáticas (menú M).","pt-BR":"Faça backup dos saves: baixe ou importe como .zip, com backups automáticos (menu M).","nl":"Maak back-ups van je saves: download of importeer ze als .zip, met automatische back-ups (M-menu).","sv":"Säkerhetskopiera dina sparfiler: ladda ner eller importera som .zip, med automatiska kopior (M-menyn).","da":"Tag backup af dine gemte spil: download eller importér dem som .zip, med automatiske backups (M-menuen).","pl":"Kopie zapisów: pobierz je lub zaimportuj jako .zip, z automatycznymi kopiami (menu M).","tr":"Kayıtlarını yedekle: .zip olarak indir ya da içe aktar, otomatik yedeklerle (M menüsü).","ru":"Резервные копии сохранений: скачивайте и загружайте их в .zip, плюс автокопии (меню M).","uk":"Резервні копії збережень: завантажуйте та імпортуйте їх у .zip, плюс автокопії (меню M).","cs":"Zálohy uložených her: stáhni je nebo naimportuj jako .zip, s automatickými zálohami (menu M).","sk":"Zálohy uložených hier: stiahni ich alebo naimportuj ako .zip, s automatickými zálohami (menu M).","hu":"Mentések biztonsági mentése: letöltés vagy betöltés .zip-ként, automatikus mentésekkel (M menü).","el":"Αντίγραφα των αποθηκεύσεων: κατέβασέ τα ή εισήγαγέ τα ως .zip, με αυτόματα αντίγραφα (μενού M).","th":"สำรองเซฟ: ดาวน์โหลดหรือนำเข้าเป็น .zip พร้อมสำรองอัตโนมัติ (เมนู M)","ja":"セーブのバックアップ：.zip でダウンロード・読み込みができ、自動バックアップも（M メニュー）。","ko":"세이브 백업: .zip으로 내려받거나 가져오고, 자동 백업도 됩니다 (M 메뉴).","zh-Hant":"備份存檔：可用 .zip 下載或匯入，並有自動備份（M 選單）。"}},
+    {"id":"2026-11-11-02","t":{"en":"Something wrong? Press F9 in the game to send us a problem report with its log.","fr":"Un souci ? Appuie sur F9 en jeu pour nous envoyer un rapport avec le journal.","de":"Etwas stimmt nicht? Drück im Spiel F9, um uns einen Fehlerbericht mit Protokoll zu schicken.","it":"Qualcosa non va? Premi F9 nel gioco per inviarci una segnalazione con il registro.","es":"¿Algo falla? Pulsa F9 en el juego para enviarnos un informe con el registro.","pt-BR":"Algo errado? Aperte F9 no jogo para nos mandar um relatório com o log.","nl":"Gaat er iets mis? Druk in het spel op F9 om ons een melding met het logboek te sturen.","sv":"Något fel? Tryck F9 i spelet för att skicka en felrapport med loggen till oss.","da":"Noget galt? Tryk F9 i spillet for at sende os en fejlrapport med loggen.","pl":"Coś nie tak? Naciśnij F9 w grze, aby wysłać nam zgłoszenie z logiem.","tr":"Bir sorun mu var? Oyunda F9'a basarak bize kayıtlı bir sorun raporu gönder.","ru":"Что-то не так? Нажмите F9 в игре, чтобы отправить нам отчёт с журналом.","uk":"Щось не так? Натисніть F9 у грі, щоб надіслати нам звіт із журналом.","cs":"Něco nefunguje? Ve hře stiskni F9 a pošli nám hlášení i s logem.","sk":"Niečo nefunguje? V hre stlač F9 a pošli nám hlásenie aj s logom.","hu":"Valami nem jó? Nyomd meg az F9-et a játékban, és elküldöd nekünk a hibajelentést a naplóval.","el":"Κάτι δεν πάει καλά; Πάτα F9 στο παιχνίδι για να μας στείλεις αναφορά με το αρχείο καταγραφής.","th":"มีปัญหา? กด F9 ในเกมเพื่อส่งรายงานปัญหาพร้อมบันทึกให้เรา","ja":"不具合があれば？ゲーム内で F9 を押すと、ログ付きの報告が届きます。","ko":"문제가 있나요? 게임에서 F9를 누르면 로그와 함께 문제 보고가 전송됩니다.","zh-Hant":"遇到問題？在遊戲中按 F9，就能把附帶紀錄的問題回報傳給我們。"}},
+    {"id":"2026-11-11-01","t":{"en":"See how many drivers are playing right now, at the top of every page.","fr":"Vois combien de pilotes jouent en ce moment, en haut de chaque page.","de":"Oben auf jeder Seite siehst du jetzt, wie viele Fahrer gerade spielen.","it":"In cima a ogni pagina vedi quanti piloti stanno giocando adesso.","es":"Mira cuántos pilotos están jugando ahora mismo, arriba en cada página.","pt-BR":"Veja quantos pilotos estão jogando agora, no topo de cada página.","nl":"Zie bovenaan elke pagina hoeveel rijders er nu spelen.","sv":"Se hur många förare som spelar just nu, högst upp på varje sida.","da":"Se hvor mange kørere der spiller lige nu, øverst på hver side.","pl":"U góry każdej strony widać, ilu kierowców gra w tej chwili.","tr":"Şu an kaç sürücünün oynadığını her sayfanın üstünde gör.","ru":"Вверху каждой страницы видно, сколько гонщиков играет прямо сейчас.","uk":"Угорі кожної сторінки видно, скільки гонщиків грає просто зараз.","cs":"Nahoře na každé stránce vidíš, kolik řidičů právě hraje.","sk":"Hore na každej stránke vidíš, koľko vodičov práve hrá.","hu":"Minden oldal tetején látod, hány versenyző játszik épp most.","el":"Δες πόσοι οδηγοί παίζουν αυτή τη στιγμή, στην κορυφή κάθε σελίδας.","th":"ดูได้ที่ด้านบนของทุกหน้าว่าตอนนี้มีนักซิ่งเล่นอยู่กี่คน","ja":"いま何人がプレイ中か、各ページの上部で見られます。","ko":"지금 몇 명이 플레이 중인지 모든 페이지 상단에서 볼 수 있습니다.","zh-Hant":"每一頁的頂端都能看到目前有多少車手在線上遊玩。"}},
+    {"id":"2026-11-10-03","t":{"en":"Anyone can press Play now: the game opens in a new tab and asks for your own disc image the first time.","fr":"Tout le monde peut appuyer sur Jouer : le jeu s'ouvre dans un nouvel onglet et demande ton image disque la première fois.","de":"Jetzt kann jeder auf Spielen drücken: Das Spiel öffnet sich in einem neuen Tab und fragt beim ersten Mal nach deinem Disc-Image.","it":"Ora chiunque può premere Gioca: il gioco si apre in una nuova scheda e la prima volta chiede la tua immagine disco.","es":"Ahora cualquiera puede pulsar Jugar: el juego se abre en una pestaña nueva y la primera vez pide tu imagen de disco.","pt-BR":"Agora qualquer um pode apertar Jogar: o jogo abre em uma nova aba e pede sua imagem de disco na primeira vez.","nl":"Iedereen kan nu op Spelen drukken: het spel opent in een nieuw tabblad en vraagt de eerste keer om je schijfkopie.","sv":"Nu kan alla trycka på Spela: spelet öppnas i en ny flik och frågar efter din skivavbild första gången.","da":"Nu kan alle trykke på Spil: spillet åbner i en ny fane og beder om dit diskbillede første gang.","pl":"Teraz każdy może nacisnąć Graj: gra otwiera się w nowej karcie i za pierwszym razem prosi o obraz płyty.","tr":"Artık herkes Oyna'ya basabilir: oyun yeni sekmede açılır ve ilk seferde disk imajını ister.","ru":"Теперь «Играть» может нажать любой: игра откроется в новой вкладке и в первый раз попросит образ диска.","uk":"Тепер «Грати» може натиснути будь-хто: гра відкриється в новій вкладці й уперше попросить образ диска.","cs":"Hrát teď může každý: hra se otevře v nové kartě a poprvé si řekne o tvůj obraz disku.","sk":"Hrať teraz môže každý: hra sa otvorí na novej karte a prvýkrát si vypýta tvoj obraz disku.","hu":"Most már bárki megnyomhatja a Játék gombot: a játék új lapon nyílik, és első alkalommal kéri a lemezképedet.","el":"Τώρα όλοι μπορούν να πατήσουν Παίξε: το παιχνίδι ανοίγει σε νέα καρτέλα και την πρώτη φορά ζητά την εικόνα δίσκου σου.","th":"ทุกคนกดเล่นได้แล้ว: เกมจะเปิดในแท็บใหม่ และครั้งแรกจะขอไฟล์อิมเมจแผ่นของคุณ","ja":"誰でもプレイできるように：新しいタブでゲームが開き、初回だけディスクイメージを選びます。","ko":"이제 누구나 플레이를 누를 수 있습니다: 새 탭에서 게임이 열리고 처음에 디스크 이미지를 요청합니다.","zh-Hant":"現在任何人都能按「開始遊玩」：遊戲會在新分頁開啟，第一次會要求你的光碟映像檔。"}},
+    {"id":"2026-11-10-02","t":{"en":"New site look, in 21 languages, picked automatically from where you visit.","fr":"Nouveau look pour le site, en 21 langues, choisies automatiquement selon d'où tu viens.","de":"Neues Design für die Seite, in 21 Sprachen, automatisch passend zu deinem Land.","it":"Nuovo aspetto del sito, in 21 lingue, scelte in automatico in base a dove ti trovi.","es":"Nuevo aspecto del sitio, en 21 idiomas, elegidos automáticamente según desde dónde entres.","pt-BR":"Site com visual novo, em 21 idiomas, escolhidos automaticamente pelo lugar de onde você acessa.","nl":"Nieuw uiterlijk voor de site, in 21 talen, automatisch gekozen op basis van waar je vandaan komt.","sv":"Ny design på sajten, på 21 språk, som väljs automatiskt efter var du besöker från.","da":"Nyt udseende på siden, på 21 sprog, valgt automatisk ud fra, hvor du besøger fra.","pl":"Nowy wygląd strony, w 21 językach, wybieranych automatycznie według miejsca, z którego wchodzisz.","tr":"Sitenin yeni görünümü 21 dilde; dil, nereden girdiğine göre otomatik seçiliyor.","ru":"Новый вид сайта на 21 языке — язык выбирается сам, по стране посещения.","uk":"Новий вигляд сайту 21 мовою — мова обирається сама, за країною відвідування.","cs":"Nový vzhled webu v 21 jazycích, vybraných automaticky podle toho, odkud se díváš.","sk":"Nový vzhľad webu v 21 jazykoch, vybraných automaticky podľa toho, odkiaľ sa pozeráš.","hu":"Új külső az oldalon, 21 nyelven, amelyet automatikusan választ ki aszerint, honnan látogatsz.","el":"Νέα εμφάνιση για τη σελίδα, σε 21 γλώσσες, που επιλέγονται αυτόματα από το πού βρίσκεσαι.","th":"หน้าตาเว็บใหม่ รองรับ 21 ภาษา เลือกให้อัตโนมัติตามประเทศที่คุณเข้าชม","ja":"サイトのデザインを一新。21 言語に対応し、アクセス元の国に合わせて自動で切り替わります。","ko":"사이트가 새 디자인으로 바뀌었고, 21개 언어 중 접속한 지역에 맞춰 자동으로 선택됩니다.","zh-Hant":"網站換上新外觀，支援 21 種語言，並依你造訪的地區自動選擇。"}},
+    {"id":"2026-11-10-01","t":{"en":"Live player counts and a road-to-launch checklist on the Play page.","fr":"Compteurs de joueurs en direct et liste « Route vers le lancement » sur la page Jouer.","de":"Live-Spielerzahlen und eine Checkliste „Weg zum Launch“ auf der Spielen-Seite.","it":"Conteggio dei giocatori in diretta e una checklist « Verso il lancio » nella pagina Gioca.","es":"Recuento de jugadores en directo y una lista «Camino al lanzamiento» en la página Jugar.","pt-BR":"Contagem de jogadores ao vivo e uma lista «Rumo ao lançamento» na página Jogar.","nl":"Live spelersaantallen en een checklist „Op weg naar de lancering” op de Spelen-pagina.","sv":"Antal spelare live och en checklista ”Vägen till lansering” på Spela-sidan.","da":"Spillertal live og en tjekliste »Vejen til lancering« på Spil-siden.","pl":"Liczba graczy na żywo i lista „Droga do premiery” na stronie Graj.","tr":"Oyna sayfasında canlı oyuncu sayıları ve bir 'Lansmana doğru' kontrol listesi.","ru":"Число игроков в реальном времени и список «Путь к запуску» на странице «Играть».","uk":"Кількість гравців наживо і список «Шлях до запуску» на сторінці «Грати».","cs":"Počty hráčů živě a kontrolní seznam „Cesta ke spuštění“ na stránce Hrát.","sk":"Počty hráčov naživo a kontrolný zoznam „Cesta k spusteniu“ na stránke Hrať.","hu":"Élő játékosszám és „Út a megjelenésig” lista a Játék oldalon.","el":"Ζωντανός αριθμός παικτών και λίστα «Προς την κυκλοφορία» στη σελίδα Παίξε.","th":"จำนวนผู้เล่นแบบสด และเช็กลิสต์ เส้นทางสู่การเปิดตัว ในหน้าเล่น","ja":"プレイページにリアルタイムのプレイヤー数と「ローンチまでの道のり」チェックリストを追加。","ko":"플레이 페이지에 실시간 접속자 수와 '출시까지' 체크리스트가 추가되었습니다.","zh-Hant":"「開始遊玩」頁面加入即時玩家人數與「上線之路」清單。"}}
+  ];
+  var NEWTAG={"en": "New", "fr": "Nouveau", "de": "Neu", "it": "Nuovo", "es": "Nuevo", "pt-BR": "Novo", "nl": "Nieuw", "sv": "Nytt", "da": "Nyt", "pl": "Nowe", "tr": "Yeni", "ru": "Новое", "uk": "Нове", "cs": "Nové", "sk": "Nové", "hu": "Új", "el": "Νέο", "th": "ใหม่", "ja": "新着", "ko": "신규", "zh-Hant": "新"}, CLOSE={"en": "Close", "fr": "Fermer", "de": "Schließen", "it": "Chiudi", "es": "Cerrar", "pt-BR": "Fechar", "nl": "Sluiten", "sv": "Stäng", "da": "Luk", "pl": "Zamknij", "tr": "Kapat", "ru": "Закрыть", "uk": "Закрити", "cs": "Zavřít", "sk": "Zavrieť", "hu": "Bezárás", "el": "Κλείσιμο", "th": "ปิด", "ja": "閉じる", "ko": "닫기", "zh-Hant": "關閉"};
+  var KEY='mc3.news.seen';
+  var dd=document.getElementById('newsdd'), btn=document.getElementById('tb-new'), panel=document.getElementById('newspanel'),
+      list=document.getElementById('np-list'), dot=document.getElementById('tb-new-dot'), x=document.getElementById('np-x');
+  if(!dd||!btn||!panel||!list||!NEWS.length) return;
+  var newest=NEWS.reduce(function(m,n){ return n.id>m?n.id:m; },'');
+  function seen(){ try{ return localStorage.getItem(KEY)||''; }catch(e){ return ''; } }
+  var unreadFrom=seen();   // entries newer than this are marked while the panel is open
+  function lang(){ return document.documentElement.lang||'en'; }
+  function pick(map,l){ return map[l]||map.en; }
+  function setDot(){ var u=newest>seen(); dot.hidden=!u; btn.title=u?pick(NEWTAG,lang()):''; }
+  function render(){
+    var l=lang(), fmt=null; try{ fmt=new Intl.DateTimeFormat(l,{day:'numeric',month:'long'}); }catch(e){}
+    list.innerHTML=''; var day='';
+    NEWS.forEach(function(n){
+      var d=n.id.slice(0,10);
+      if(d!==day){ day=d; var h=document.createElement('li'); h.className='np-day';
+        var dt=new Date(d+'T12:00:00'); h.textContent=fmt?fmt.format(dt):d; list.appendChild(h); }
+      var li=document.createElement('li'); li.className='np-item'+(n.id>unreadFrom?' unread':'');
+      var tx=document.createElement('span'); tx.className='np-tx'; tx.textContent=pick(n.t,l); li.appendChild(tx);
+      if(n.id>unreadFrom){ var tg=document.createElement('span'); tg.className='np-tag'; tg.textContent=pick(NEWTAG,l); li.appendChild(tg); }
+      list.appendChild(li);
+    });
+    if(x) x.setAttribute('aria-label',pick(CLOSE,l));
+  }
+  function open(){
+    unreadFrom=seen(); render(); panel.hidden=false; btn.setAttribute('aria-expanded','true');
+    try{ localStorage.setItem(KEY,newest); }catch(e){} setDot();
+    if(x) x.focus();
+  }
+  function close(refocus){ if(panel.hidden) return; panel.hidden=true; btn.setAttribute('aria-expanded','false'); unreadFrom=seen(); if(refocus) btn.focus(); }
+  btn.onclick=function(){ if(panel.hidden) open(); else close(false); };
+  if(x) x.onclick=function(){ close(true); };
+  document.addEventListener('click',function(e){ if(!panel.hidden&&!dd.contains(e.target)) close(false); });
+  dd.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!panel.hidden){ e.preventDefault(); e.stopPropagation(); close(true); } });
+  // follow the site language
+  new MutationObserver(function(){ setDot(); if(!panel.hidden) render(); }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  setDot();
 })();
 </script>
 </body>
