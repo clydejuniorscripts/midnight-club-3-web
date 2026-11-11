@@ -117,6 +117,7 @@
   .btn.sm{font-size:9.5px;padding:7px 11px}
   .btn.kofi{color:#ffa5a2}.btn.crypto{color:var(--gold)}.btn.discord{color:#c3c9ff}
   .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.needname{opacity:.45;cursor:not-allowed;filter:grayscale(.6)}
   kbd,.kbtn{font:bold 11.5px var(--body);color:#fff;background:linear-gradient(#3a3a3a,#1a1a1a);border:1px solid #5a5a5a;border-bottom-color:#000;border-right-color:#000;padding:2px 8px}
 
   /* ---------- play screen ---------- */
@@ -791,7 +792,7 @@
             <label class="odf"><span data-i18n="drv.car">Vehicle</span>
               <select class="sinput" id="drv-car"><option value="" data-i18n="drv.car.keep">The car you last drove</option></select></label>
           </div>
-          <p class="oh-drvnote" id="drv-note" data-i18n="drv.note">Up to 10 letters, numbers, spaces or _. Everyone in the city sees your name, flag and crew over your car. If your profile doesn't have the vehicle yet, you drive the one it has.</p>
+          <p class="oh-drvnote" id="drv-note" data-i18n="drv.note">A username is required to play. Up to 10 letters, numbers, spaces or _. Everyone in the city sees your name, flag and crew over your car. If your profile doesn't have the vehicle yet, you drive the one it has.</p>
           <div class="oh-actions">
             <button class="btn primary big" id="playonlinebtn" data-i18n="oh.play">Play Online</button>
             <button class="btn ghost" data-goto="settings" data-pane="s-online" data-i18n="oh.settings">Online settings</button>
@@ -810,7 +811,7 @@
             <h3 data-i18n="solo.head">Your career. Your pace.</h3>
             <p data-i18n="solo.sub">Career, arcade and time trials — on your own.</p>
             <button class="btn gold big" id="soloplaybtn" data-i18n="solo.title">Play solo</button>
-            <div class="press" id="presstx">Press Enter to start</div>
+            <div class="press" id="presstx"></div>
             <ul class="solo-modes" aria-label="Game modes"><li>Career</li><li>Arcade</li><li>Race Editor</li></ul>
           </div>
           <div id="ov-soon" hidden>
@@ -1165,13 +1166,22 @@
   let lastOpen=0;
   function launch(online){
     if(!PLAYABLE){ goto('play'); flash("The browser version isn't public yet."); return; }
-    if(online&&!DRV.name){ goto('play'); const n=$('drv-name'); n.classList.add('err'); n.focus(); flash('Pick a username first — it goes over your car.'); return; }
+    if(!nameOK()){ goto('play'); askName(true); return; }
     if(Date.now()-lastOpen<4000) return; lastOpen=Date.now();
     const url=gameURL(online), w=window.open(url,'_blank');
     const msg=online?(GS.room?('Opening your private room: '+GS.room+'…'):'Dropping you into the shared city…'):'The game opened in a new tab.';
     if(w) flash(msg); else location.href=url;   // pop-up blocked (e.g. Start on a controller): go there in this tab
   }
   const go=()=>launch(false), goOnline=()=>launch(true);
+  // A username (2+ characters) is needed before the game opens, solo or online.
+  function nameOK(){ return DRV.name.length>=2; }
+  function askName(loud){ const n=$('drv-name'); if(!n) return; if(nameOK()) return;
+    const c=$('ohero'); if(c&&innerWidth<=900) c.scrollIntoView({block:'start'});
+    n.focus(); if(loud){ n.classList.add('err'); flash('Type a username first (2-10 letters or numbers). It goes over your car.'); } }
+  function gateButtons(){ const ok=nameOK();
+    ['playonlinebtn','gs-online-play','soloplaybtn'].forEach(id=>{ const b=$(id); if(!b) return; b.classList.toggle('needname',!ok);
+      b.setAttribute('aria-disabled',ok?'false':'true'); b.title=ok?'':'Type a username first'; }); }
+  gateButtons(); $('drv-name').addEventListener('input',gateButtons);
   $('soloplaybtn').onclick=go;
   $('playonlinebtn').onclick=goOnline; $('gs-online-play').onclick=goOnline;
 
@@ -1184,14 +1194,14 @@
     document.querySelectorAll('.pn').forEach(p=>p.classList.toggle('on',p===pnOf(menuIndex)));
     try{ history.replaceState(null,'','#'+items[menuIndex].dataset.item); }catch(e){}
     if(focus){ items[menuIndex].focus(); level='menu'; } hints(); }
-  function activate(i){ if(items[i].dataset.item==='play'){ select(i); go(); return; }
+  function activate(i){ if(items[i].dataset.item==='play'){ select(i); askName(false); return; }
     select(i); const f=focusables(pnOf(i))[0]; if(f){ f.focus(); level='panel'; } hints(); }
   function back(){ items[menuIndex].focus(); level='menu'; hints(); }
   function goto(item,pane){ const i=items.findIndex(m=>m.dataset.item===item); select(i);
     if(pane){ const t=document.querySelector('.tab[data-pane="'+pane+'"]'); if(t) t.click(); }
     if(innerWidth<=900) pnOf(i).scrollIntoView({block:'start'}); }
   items.forEach((m,i)=>{ m.onmouseenter=()=>{ if(matchMedia('(hover:hover)').matches) select(i); };
-    m.onclick=()=>{ if(m.dataset.item==='play'&&matchMedia('(hover:hover)').matches) { select(i); go(); } else { select(i); if(innerWidth<=900) pnOf(i).scrollIntoView({block:'start'}); } }; });
+    m.onclick=()=>{ { select(i); if(innerWidth<=900) pnOf(i).scrollIntoView({block:'start'}); } }; });
   document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>goto(b.dataset.goto,b.dataset.pane));
   document.addEventListener('focusin',e=>{ level=e.target.closest('#panels')?'panel':'menu'; hints(); });
 
@@ -1227,7 +1237,7 @@
   (function padLoop(){ const g=(navigator.getGamepads?[...navigator.getGamepads()]:[]).find(x=>x);
     if(g&&!capturing&&document.hasFocus()){ const b=i=>!!(g.buttons[i]&&g.buttons[i].pressed), y=g.axes[1]||0;
       const now={up:b(12)||y<-.6,down:b(13)||y>.6,a:b(0),b:b(1),lb:b(4),rb:b(5),start:b(9)}, e=k=>now[k]&&!prevPad[k];
-      if(e('up')) padMove(-1); if(e('down')) padMove(1); if(e('a')) padPress(); if(e('b')) back(); if(e('lb')) subTab(-1); if(e('rb')) subTab(1); if(e('start')) go();
+      if(e('up')) padMove(-1); if(e('down')) padMove(1); if(e('a')) padPress(); if(e('b')) back(); if(e('lb')) subTab(-1); if(e('rb')) subTab(1); if(e('start')) { goto('play'); askName(false); }
       prevPad=now; } else prevPad={};
     requestAnimationFrame(padLoop); })();
   addEventListener('gamepadconnected',()=>{ pickDev(); hints(); }); addEventListener('gamepaddisconnected',()=>{ hints(); detectText(); });
@@ -1390,7 +1400,7 @@
 
   // ---------- start ----------
   const isTouch=()=>('ontouchstart' in window)||navigator.maxTouchPoints>0;
-  { const phone=isTouch()&&!padConnected()&&(matchMedia('(hover:none) and (pointer:coarse)').matches||innerWidth<=600); $('presstx').textContent=phone?'':'Press Enter to start'; $('touchnote').hidden=!phone; }
+  { const phone=isTouch()&&!padConnected()&&(matchMedia('(hover:none) and (pointer:coarse)').matches||innerWidth<=600);  $('touchnote').hidden=!phone; }
   drawKeys(); drawLegend(); detectText(); pickDev();
   { const h=(location.hash||'').slice(1); const i=items.findIndex(m=>m.dataset.item===h); select(i>=0?i:0); }
 </script>
