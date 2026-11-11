@@ -22,6 +22,7 @@ SKYLINE = os.path.join(HERE, "assets", "skyline.jpg")
 # Content-Security-Policy — self, plus the exact external origins the page uses:
 #   scripts: inline + qrcodejs on cdnjs · styles: inline + Google Fonts CSS · fonts: gstatic
 #   images: self + data: (favicon/QR) + the language-menu flags on cdnjs · connect: the relay (prod wss + local dev :8090)
+#   and the game host (its /cars list for the Vehicle picker)
 # No upgrade-insecure-requests, so the localhost dev relay (http/ws :8090) keeps working.
 CSP = (
     "default-src 'self'; "
@@ -34,6 +35,7 @@ CSP = (
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
     "script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://static.cloudflareinsights.com; "
     "connect-src 'self' https://cloudflareinsights.com https://relay.dubedition.xyz wss://relay.dubedition.xyz "
+    "https://game.dubedition.xyz http://localhost:8099 http://127.0.0.1:8099 "   # the game host's car list (/cars)
     "http://localhost:8090 ws://localhost:8090 http://127.0.0.1:8090 ws://127.0.0.1:8090"
 )
 SECURITY_HEADERS = {

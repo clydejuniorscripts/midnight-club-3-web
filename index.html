@@ -155,7 +155,7 @@
   .ohero h3{margin:8px 0 4px;font:400 clamp(18px,2.2vw,26px) var(--disp);text-transform:uppercase;-webkit-text-stroke:.4px currentColor;color:#fff}
   .ohero p{margin:0 0 12px;color:var(--dim);font-size:13.5px;line-height:1.6;max-width:62ch}
   .ohero p b{color:#fff;font-weight:400}
-  .oh-driver{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:2px 0 6px}
+  .oh-driver{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:2px 0 6px}
   .odf{display:flex;flex-direction:column;gap:5px;min-width:0}
   .odf>span{font:400 9.5px var(--disp);text-transform:uppercase;letter-spacing:.08em;color:var(--dim)}
   .odf small{color:var(--mute);text-transform:none;letter-spacing:0;font:11px var(--body)}
@@ -721,8 +721,10 @@
               <span class="odflag"><img id="drv-flagimg" alt="" width="24" height="16" hidden><select class="sinput" id="drv-flag"><option value="" data-i18n="drv.noflag">No flag</option></select></span></label>
             <label class="odf"><span><span data-i18n="drv.crew">Crew</span> <small data-i18n="drv.optional">optional</small></span>
               <input class="sinput" id="drv-crew" maxlength="10" placeholder="Crew name" autocomplete="off" spellcheck="false"></label>
+            <label class="odf"><span data-i18n="drv.car">Vehicle</span>
+              <select class="sinput" id="drv-car"><option value="" data-i18n="drv.car.keep">The car you last drove</option></select></label>
           </div>
-          <p class="oh-drvnote" id="drv-note" data-i18n="drv.note">Up to 10 letters, numbers, spaces or _. Everyone in the city sees your name, flag and crew over your car.</p>
+          <p class="oh-drvnote" id="drv-note" data-i18n="drv.note">Up to 10 letters, numbers, spaces or _. Everyone in the city sees your name, flag and crew over your car. If your profile doesn't have the vehicle yet, you drive the one it has.</p>
           <div class="oh-actions">
             <button class="btn primary big" id="playonlinebtn" data-i18n="oh.play">Play Online</button>
             <button class="btn ghost" data-goto="settings" data-pane="s-online" data-i18n="oh.settings">Online settings</button>
@@ -1042,8 +1044,12 @@
   const FLAG_CODES='ad ae af ag ai al am ao aq ar as at au aw ax az ba bb bd be bf bg bh bi bj bl bm bn bo bq br bs bt bv bw by bz ca cc cd cf cg ch ci ck cl cm cn co cr cu cv cw cx cy cz de dj dk dm do dz ec ee eg eh er es et fi fj fk fm fo fr ga gb gd ge gf gg gh gi gl gm gn gp gq gr gs gt gu gw gy hk hm hn hr ht hu id ie il im in io iq ir is it je jm jo jp ke kg kh ki km kn kp kr kw ky kz la lb lc li lk lr ls lt lu lv ly ma mc md me mf mg mh mk ml mm mn mo mp mq mr ms mt mu mv mw mx my mz na nc ne nf ng ni nl no np nr nu nz om pa pe pf pg ph pk pl pm pn pr ps pt pw py qa re ro rs ru rw sa sb sc sd se sg sh si sj sk sl sm sn so sr ss st sv sx sy sz tc td tf tg th tj tk tl tm tn to tr tt tv tw tz ua ug um us uy uz va vc ve vg vi vn vu wf ws xk ye yt za zm zw'.split(' ');
   const cleanTag=v=>String(v||'').replace(/[^A-Za-z0-9_ ]/g,'').replace(/\s+/g,' ').slice(0,10);
   const cleanFlag=v=>{ v=String(v||'').toLowerCase(); return FLAG_CODES.includes(v)?v:''; };
-  const DRV=LS.get('mc3.driver',{name:'',flag:'',crew:''});
-  DRV.name=cleanTag(DRV.name).trim(); DRV.flag=cleanFlag(DRV.flag); DRV.crew=cleanTag(DRV.crew).trim();
+  // cars the game's Arcade offered new profiles (seen 2026-11-11: each profile gets 3 of them;
+  // more as the career unlocks them). A car the player's profile doesn't have: they get its own.
+  const CARS_DEFAULT=['Jetta','Monte Carlo','GS430','Golf R32','H1','Eclipse'];
+  const cleanCar=v=>String(v||'').replace(/[^A-Za-z0-9 .,'&()\/+-]/g,'').trim().slice(0,40);
+  const DRV=LS.get('mc3.driver',{name:'',flag:'',crew:'',car:''});
+  DRV.name=cleanTag(DRV.name).trim(); DRV.flag=cleanFlag(DRV.flag); DRV.crew=cleanTag(DRV.crew).trim(); DRV.car=cleanCar(DRV.car);
   const saveDRV=()=>LS.set('mc3.driver',DRV);
   (function driverCard(){
     const nm=$('drv-name'), fl=$('drv-flag'), cr=$('drv-crew'), img=$('drv-flagimg');
@@ -1058,6 +1064,17 @@
     const live=(el,key)=>{ el.oninput=()=>{ const v=cleanTag(el.value); if(v!==el.value) el.value=v; DRV[key]=v.trim(); el.classList.remove('err'); saveDRV(); };
       el.onblur=()=>{ el.value=DRV[key]; }; el.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); launch(true); } }; };
     live(nm,'name'); live(cr,'crew');
+    // Vehicle: the cars the game's Arcade screen offers, as the host's game last saw them
+    // (game host GET /cars, recorded by the game page itself); this list until it answers.
+    // Sent as ?CAR=<name>; the game picks it on the Arcade screen ("" = the car it had).
+    const cs=$('drv-car');
+    if(cs){ const fill=list=>{ const keep=DRV.car; [...cs.querySelectorAll('option[value]:not([value=""])')].forEach(o=>o.remove());
+        const names=[...new Set(list.map(cleanCar).filter(Boolean))]; if(keep&&!names.includes(keep)) names.push(keep);
+        names.forEach(n=>{ const o=document.createElement('option'); o.value=n; o.textContent=n; cs.appendChild(o); }); cs.value=keep; };
+      fill(CARS_DEFAULT);
+      cs.onchange=()=>{ DRV.car=cleanCar(cs.value); saveDRV(); };
+      setTimeout(()=>fetch(GAME_ORIGIN+'cars',{cache:'no-store'}).then(r=>r.ok?r.json():null)   // (GAME_ORIGIN is set further down)
+        .then(d=>{ if(d&&Array.isArray(d.cars)&&d.cars.length) fill(d.cars); }).catch(()=>{}),0); }
     fl.onchange=()=>{ DRV.flag=cleanFlag(fl.value); DRV.flagSet=true; saveDRV(); showFlag(); };
     // No flag picked yet: start from the visitor's country (found by the language picker below).
     if(!DRV.flag&&!DRV.flagSet){ const guess=()=>{ let cc=''; try{ cc=sessionStorage.getItem('mc3.cc')||''; }catch(e){}
@@ -1096,7 +1113,7 @@
     // and shows them over the car; an empty FLAG or CREW clears what that game tab had before.
     if(online){ const relay=GS.relay||RELAY_DEF; if(relay) p.set('RELAY',relay); if(GS.room) p.set('ROOM',GS.room);
       if(GS.netlink) p.set('RECOMP_NET_LINK','1'); p.set('PLAY_ONLINE','1');
-      p.set('NAME',DRV.name); p.set('FLAG',DRV.flag); p.set('CREW',DRV.crew); }
+      p.set('NAME',DRV.name); p.set('FLAG',DRV.flag); p.set('CREW',DRV.crew); if(DRV.car) p.set('CAR',DRV.car); }
     return p.toString(); }
   const gameBase=()=>GAME_ORIGIN;
   function gameURL(online){ const q=gameParams(online); return gameBase()+(q?'?'+q:''); }
