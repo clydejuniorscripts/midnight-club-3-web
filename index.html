@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#000000">
 <title>Midnight Club 3 — DUB Edition</title>
@@ -330,50 +330,200 @@
   #gamelink{margin:8px 0 0}
 
   /* ======================================================================
-     FRIENDLY MODERN REFRESH (2026) — softer radii, layered surfaces, depth.
-     Additive overrides; keeps the MC3 identity (red/gold, skewed badges,
-     city backdrop) and every JS hook (.mi/.pn/data-item/data-i18n/ids).
+     DESIGN LAYER v3 — one coherent layer over the base sheet above.
+     Shell: a real top bar, sidebar + panel, a quiet footer (nothing fixed
+     over content). Play is a launch pad: what you need, then two modes.
+     Keeps the MC3 identity (red/gold, skewed slab menu, city backdrop).
      ====================================================================== */
   :root{
     --r:12px; --r-sm:8px; --r-lg:18px; --r-pill:999px;
-    --surf:rgba(16,19,26,.72); --surf-2:rgba(24,28,37,.66);
-    --edge:rgba(255,255,255,.07);
+    --surf:rgba(14,17,23,.78); --surf-2:rgba(24,28,37,.7);
+    --edge:rgba(255,255,255,.09);
+    --mute:#a3acba;
     --shadow:0 10px 34px -14px rgba(0,0,0,.72);
     --shadow-lg:0 24px 64px -22px rgba(0,0,0,.82);
+    --body:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --pad:40px;
   }
-  /* a little more air */
-  .app{gap:0 52px}
-  .pn{max-width:960px}
-  .panels{padding-top:30px}
+  body{font:14.5px/1.6 var(--body)}
+  a{color:#a9c9ff}
+  :focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:4px}
 
-  /* section headers: thin brand rule, clearer scale */
-  .pnhead{border-bottom:1px solid rgba(227,0,27,.55);padding-bottom:14px;margin-bottom:20px}
+  /* ---------- shell: top bar / sidebar + panel / footer, all in flow ---------- */
+  body{display:flex;flex-direction:column}
+  .sitebar{position:relative;z-index:30;flex:none;display:flex;align-items:center;gap:10px;min-height:54px;padding:14px var(--pad) 0}
+  .sb-gap{flex:1 1 auto}
+  .app{flex:1 1 auto;min-height:0;height:auto;grid-template-columns:minmax(250px,330px) minmax(0,1fr);gap:0 44px;padding:18px var(--pad) 14px}
+  .panels{padding:10px 12px 10px 4px;scrollbar-width:thin}
+  .bg{pointer-events:none}
+  .pn{max-width:1040px}
+  .wordmark{font-size:clamp(30px,3vw,46px)}
+  .presents span{display:block}
+  .menu{margin-top:28px}
+  .mi{border-radius:0 var(--r-sm) var(--r-sm) 0;color:rgba(255,255,255,.72)}
+  .mi>small{font-size:13px}
+
+  /* top bar pieces */
+  .toploader .pct{display:none}
+  .herolive{position:static;margin:0;border-radius:var(--r-pill);background:rgba(0,0,0,.55);border:1px solid var(--edge);padding:8px 14px;font-size:10px;
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .tb-launch{display:inline-flex;align-items:center;gap:8px;font:400 10px var(--disp);text-transform:uppercase;letter-spacing:.06em;color:var(--gold);text-decoration:none;cursor:pointer;
+    padding:8px 14px;border-radius:var(--r-pill);border:1px solid rgba(242,193,78,.32);background:rgba(0,0,0,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .tb-launch:hover{border-color:var(--gold);color:#ffe2a6}
+  .tb-launch:empty{display:none}
+  .tb-lang{min-height:36px;background:rgba(0,0,0,.55);color:#e6ebf2;border:1px solid var(--edge);border-radius:var(--r-pill);padding:7px 12px;font:13px var(--body);cursor:pointer;max-width:180px;
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .tb-lang:hover{border-color:var(--gold)}
+  .tb-lang option{background:#0d0f13;color:#e6ebf2}
+  .tb-discord{min-height:36px;border:1px solid #7983ff;border-radius:var(--r-pill);padding:8px 16px;font-size:10px;box-shadow:0 8px 22px -12px #5865f2}
+
+  /* footer: hints + socials on one row, one calm line of small print under it */
+  .promptbar{position:relative;z-index:20;flex:none;display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 18px;height:auto;padding:9px var(--pad) max(10px,env(safe-area-inset-bottom))}
+  #hints{font-size:10px}
+  .foot{display:flex;align-items:center;gap:8px;overflow:visible}
+  .foot .soc{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:var(--r-pill);
+    border:1px solid var(--edge);background:rgba(255,255,255,.04);color:#c9ced6;transition:color .15s,border-color .15s,background .15s}
+  .foot .soc:hover{color:var(--gold);border-color:var(--gold);background:rgba(255,255,255,.08)}
+  .foot .soc svg{width:16px;height:16px;fill:currentColor}
+  .disc{grid-column:1/-1;margin:0;text-align:center;color:var(--mute);font-size:11.5px;line-height:1.45}
+
+  /* ---------- shared surfaces ---------- */
+  .pnhead{border-bottom:1px solid rgba(227,0,27,.55);padding-bottom:12px;margin-bottom:16px}
   .pnhead h2{font-size:22px;letter-spacing:.6px}
-
-  /* cards: rounded, layered, lifted, frosted */
+  .pnhead p{font-size:14px}
   .box{background:var(--surf);border:1px solid var(--edge);border-radius:var(--r);box-shadow:var(--shadow);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);padding:18px 20px}
+  .dim{font-size:14.5px}
+  .fine{font-size:12.5px;color:var(--mute)}
+  h4{font-size:11.5px;letter-spacing:.04em}
+  .srow small{font-size:12.5px;color:var(--mute)}
+  .credlist{font-size:14px}
 
-  /* buttons: flat + friendly, rounded, lift on hover */
-  .btn{border-radius:var(--r-sm);border:1px solid var(--edge);letter-spacing:.5px;
+  /* buttons */
+  .btn{min-height:40px;border-radius:var(--r-sm);border:1px solid rgba(255,255,255,.14);letter-spacing:.5px;font-size:11px;
     background:linear-gradient(180deg,#2b2f38,#191c22);box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 6px 16px -9px rgba(0,0,0,.6);
     transition:transform .12s ease,background .15s,border-color .15s,box-shadow .15s}
-  .btn:hover{transform:translateY(-1px);border-color:#5b6170;background:linear-gradient(180deg,#343945,#20242c);color:var(--gold)}
+  .btn:hover{transform:translateY(-1px);border-color:#6b7282;background:linear-gradient(180deg,#343945,#20242c);color:var(--gold)}
   .btn:active{transform:translateY(0)}
-  .btn.primary{background:linear-gradient(180deg,#ff3347,#d40022);border-color:rgba(255,120,132,.55)}
-  .btn.primary:hover{background:linear-gradient(180deg,#ff2a42,#e30022);color:#fff;box-shadow:0 12px 28px -12px rgba(227,0,27,.85)}
+  .btn.primary{background:linear-gradient(180deg,#e62440,#c2001d);border-color:rgba(255,120,132,.6)}
+  .btn.primary:hover{background:linear-gradient(180deg,#f03350,#d00020);color:#fff;box-shadow:0 12px 28px -12px rgba(227,0,27,.9)}
+  .btn.gold{background:linear-gradient(180deg,#ffd98a,#f0a52e);border-color:#ffe6b0;color:#1d1304;text-shadow:none}
+  .btn.gold:hover{background:linear-gradient(180deg,#ffe3a6,#f7b340);color:#000;box-shadow:0 12px 28px -12px rgba(240,165,46,.85)}
+  .btn.ghost{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.2);box-shadow:none}
+  .btn.ghost:hover{background:rgba(255,255,255,.1)}
+  .btn.big{min-height:50px;padding:14px 28px;font-size:13px}
+  .btn.sm{min-height:34px;font-size:10px;padding:7px 12px}
+  .lnk{background:none;border:0;padding:0;margin:0;font:inherit;color:#a9c9ff;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+  .lnk:hover{color:var(--gold)}
+  .chip{display:inline-flex;align-items:center;font:400 9px var(--disp);text-transform:uppercase;letter-spacing:.14em;padding:4px 9px;border-radius:var(--r-pill);border:1px solid rgba(88,224,255,.5);color:var(--cyan)}
 
-  /* top bar: two separate frosted pills with clear spacing (no overlap) */
-  .topbar{top:16px;left:18px;gap:10px;padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;flex-wrap:wrap}
-  .tb-discord{border:1px solid #7983ff;border-radius:var(--r-pill);padding:9px 16px;box-shadow:var(--shadow)}
-  .tb-lang{background:rgba(0,0,0,.62);border:1px solid var(--edge);border-radius:var(--r-pill);padding:8px 14px;
-    box-shadow:var(--shadow);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-  .tb-lang:hover{color:var(--gold);border-color:var(--gold)}
-  .herolive{top:16px;right:18px;border-radius:var(--r-pill);background:rgba(0,0,0,.6);border:1px solid var(--edge);padding:8px 14px;
-    box-shadow:var(--shadow);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-  /* clear the fixed top pills + launch bar on desktop so they never sit over the brand */
-  @media(min-width:901px){ .app{padding-top:76px} }
+  /* ---------- Play: what you need, then two ways in ---------- */
+  .reqs{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 16px;padding:0;list-style:none}
+  .reqs .lbl{margin-right:4px}
+  .reqs li{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border-radius:var(--r-pill);background:var(--surf);border:1px solid var(--edge);font-size:13.5px;color:#e9edf3}
+  .reqs li.lbl{padding:0;background:none;border:0}
+  .reqs svg{flex:none;width:16px;height:16px;fill:none;stroke:var(--gold);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
-  /* ---------- crypto donate: coin logos + QR code ---------- */
+  .modes{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin-bottom:10px}
+  .mode{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-width:0;overflow:hidden;
+    border-radius:var(--r-lg);border:1px solid var(--edge);padding:22px 24px 20px;box-shadow:var(--shadow-lg);
+    backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+  .mode::before{content:"";position:absolute;left:0;right:0;top:0;height:3px}
+  .mode.online{background:linear-gradient(135deg,rgba(227,0,27,.34),rgba(110,12,44,.22) 46%,rgba(22,62,170,.24)),var(--surf)}
+  .mode.online::before{background:linear-gradient(90deg,var(--red),#ff6a2c)}
+  .mode.online::after{content:"";position:absolute;inset:0;background:radial-gradient(110% 120% at 100% 0,rgba(88,224,255,.13),transparent 55%);pointer-events:none}
+  .mode.solo{background:linear-gradient(160deg,rgba(242,193,78,.14),rgba(14,17,23,.3) 58%),var(--surf)}
+  .mode.solo::before{background:linear-gradient(90deg,var(--gold),#ff9d1c)}
+  .mode>*{position:relative;z-index:1}
+  .mode-top{display:flex;align-items:center;gap:10px}
+  .oh-tag{display:inline-flex;align-items:center;gap:7px;font:400 10.5px var(--disp);text-transform:uppercase;letter-spacing:.16em;color:var(--cyan)}
+  .mode.solo .oh-tag{color:var(--gold)}
+  .mode.solo .oh-tag::before{background:var(--gold);box-shadow:0 0 8px rgba(242,193,78,.8)}
+  .mode h3{margin:12px 0 8px;font:400 clamp(19px,1.9vw,27px)/1.18 var(--disp);text-transform:uppercase;-webkit-text-stroke:.4px currentColor;color:#fff;text-wrap:balance}
+  .mode p{margin:0 0 18px;color:#d3d9e2;font-size:14.5px;line-height:1.55;max-width:44ch}
+  .oh-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+  .oh-actions .btn{font-size:11px;padding:10px 16px}
+  .oh-actions .btn.big{font-size:13px;padding:14px 28px}
+  .oh-meta{display:block;margin-top:10px;color:var(--mute);font-size:12.5px}.oh-meta b{color:var(--gold);font-weight:400}
+  .oh-meta:empty{display:none}
+  .oh-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;width:100%;margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12)}
+  .ost,.ost.live-roam,.ost.live-race{flex:none;min-width:0;background:none;border:0;border-radius:0;padding:0 12px 0 0}
+  .ost+.ost{padding-left:14px;border-left:1px solid rgba(255,255,255,.12)}
+  .ost b{display:block;font:400 26px/1.1 var(--disp);color:#fff}
+  .ost.live-roam b{color:var(--green)}.ost.live-race b{color:var(--cyan)}
+  .ost span{display:block;margin-top:4px;font:400 10px/1.35 var(--disp);text-transform:uppercase;letter-spacing:.06em;color:#c5ccd7}
+  .ost span span{display:inline;margin:0}
+  .oh-stats-note{margin:14px 0 0;color:var(--mute);font-size:12.5px}
+
+  /* the solo card is the old "stage": same ids, no 16:9 box */
+  .stage{aspect-ratio:auto;background:none;cursor:default;display:flex;align-items:flex-start;justify-content:flex-start;overflow:hidden}
+  .stage.locked{cursor:default}
+  #ov-idle,#ov-soon{display:flex;flex-direction:column;align-items:flex-start;gap:0;text-align:left;padding:0;max-width:none;width:100%;flex:1 1 auto}
+  .solo-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;margin:auto 0 0;padding:14px 0 0;list-style:none;border-top:1px solid rgba(255,255,255,.12)}
+  .solo-modes li{font:400 10px/1.35 var(--disp);text-transform:uppercase;letter-spacing:.06em;color:#c5ccd7;padding-right:10px}
+  .solo-modes li+li{padding-left:14px;border-left:1px solid rgba(255,255,255,.12)}
+  .solo-modes li::before{content:"";display:block;width:18px;height:3px;margin-bottom:8px;border-radius:2px;background:var(--gold)}
+  .press:empty{display:none}
+  #ov-soon .soonbig{margin:12px 0 8px;font-size:clamp(17px,1.7vw,22px)}
+  #ov-soon .press-sub{margin-bottom:14px;color:#d3d9e2;font-size:14px}
+  .press{margin-top:12px;font:400 10px var(--disp);letter-spacing:.08em;color:var(--mute);-webkit-text-stroke:0;text-shadow:none;animation:none}
+  .launchnote{display:flex;flex-wrap:wrap;gap:4px 14px;margin:4px 2px 16px;font-size:13px;color:#c5ccd7}
+  #gamelink{margin:0;color:var(--mute)}
+  .touchnote{margin:0 0 14px;padding:11px 14px;border-radius:var(--r-sm);border:1px solid rgba(255,157,28,.45);background:rgba(255,157,28,.1);color:#ffe2b8;font-size:13.5px}
+
+  /* disclosure cards: tips + road to launch */
+  details.box{padding:0}
+  details.box>summary{display:flex;align-items:center;gap:12px;padding:15px 20px;cursor:pointer;list-style:none;border-radius:var(--r)}
+  details.box>summary::-webkit-details-marker{display:none}
+  details.box>summary::after{content:"";flex:none;margin-left:auto;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .15s}
+  details.box[open]>summary::after{transform:rotate(-135deg)}
+  details.box>summary:hover h4{color:#ffe2a6}
+  details.box>.dbody{padding:0 20px 18px}
+  .tips ul{margin:0;padding-left:18px;color:var(--dim);font-size:14px}.tips li{margin:4px 0}.tips b{color:#ececec}
+  .roadmap summary{flex-wrap:wrap}
+  .roadmap .rm-pct{font:400 11px var(--disp);text-transform:uppercase;letter-spacing:.5px;color:var(--gold)}
+  .roadmap .rm-bar{flex:1 1 160px;min-width:120px;height:8px;margin:0;border-radius:var(--r-pill);background:rgba(255,255,255,.08);overflow:hidden}
+  .rm-bar i{display:block;height:100%;width:0;border-radius:var(--r-pill);background:linear-gradient(90deg,#ffb032,#ff6a2c 60%,#e3001b);box-shadow:0 0 10px rgba(255,120,30,.6);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+  .rm-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 26px}
+  .rm-list li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--edge);font-size:13.5px;color:var(--dim)}
+  .rm-list li.done{color:#e7eef6}
+  .rm-ic{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;line-height:1;border:1px solid var(--line2);color:var(--mute)}
+  .rm-list li.done .rm-ic{background:var(--green);border-color:var(--green);color:#042313;font-weight:bold}
+  .rm-soon{font:400 8.5px var(--disp);text-transform:uppercase;color:#cdd3dc;background:#2a2f38;border-radius:var(--r-pill);padding:3px 8px;margin-left:auto}
+
+  /* ---------- settings / how to play controls ---------- */
+  .tabs{gap:4px;padding:4px;margin-bottom:16px;border:1px solid var(--edge);border-bottom:1px solid var(--edge);border-radius:var(--r);background:rgba(0,0,0,.42)}
+  .tab{min-height:38px;border:0;border-radius:9px;background:none;color:#c0c7d2;padding:9px 14px;font-size:10.5px}
+  .tab:hover{background:rgba(255,255,255,.06)}
+  .tab.on{background:var(--accd,#c4001a);color:#fff}
+  .tab.later{color:#8f97a4}
+  .tab.later::after{content:"";display:inline-block;width:5px;height:5px;margin-left:7px;border-radius:50%;background:var(--blue);vertical-align:middle}
+  .srow{min-height:48px;padding:8px 0;font-size:14.5px}
+  .srow.off{opacity:.55}
+  .seg{border-radius:var(--r-sm);background:rgba(0,0,0,.55);border-color:rgba(255,255,255,.14)}
+  .seg button{min-height:36px;border-radius:calc(var(--r-sm) - 2px);font-size:10.5px;color:#b9c1cc}
+  .sinput{min-height:38px;border-radius:var(--r-sm);background:rgba(0,0,0,.5);border-color:rgba(255,255,255,.18);font:14px var(--body)}
+  .sinput:focus{border-color:var(--gold);outline:0}
+  .soon{font-size:9px;border-radius:var(--r-pill);padding:4px 8px}
+  /* checkboxes read as switches */
+  .chk{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:44px;height:24px;margin:0;border-radius:var(--r-pill);background:#262b34;border:1px solid #4a5160;cursor:pointer;transition:background .15s,border-color .15s}
+  .chk::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#cfd5de;transition:left .15s,background .15s}
+  .chk:checked{background:var(--red);border-color:#ff6b7c}
+  .chk:checked::after{left:22px;background:#fff}
+  .chk:disabled{cursor:not-allowed}
+  .rng input{height:24px}
+  details.adv{margin-top:14px;border-top:1px solid var(--edge)}
+  details.adv>summary{display:flex;align-items:center;gap:10px;padding:14px 0 6px;cursor:pointer;list-style:none;font:400 11.5px var(--disp);text-transform:uppercase;color:var(--gold)}
+  details.adv>summary::-webkit-details-marker{display:none}
+  details.adv>summary::before{content:"+";display:inline-grid;place-items:center;width:18px;height:18px;border:1px solid var(--line2);border-radius:5px;color:#fff;font:14px/1 var(--body)}
+  details.adv[open]>summary::before{content:"–"}
+  .dtile{min-height:64px;border-radius:var(--r-sm);font-size:10.5px}
+  .ctable{font-size:14px}.ctable th{font-size:10px}
+  .toast{bottom:96px;border-radius:var(--r-sm);box-shadow:var(--shadow-lg);font-size:14px}
+  .addr,.tryit{border-radius:var(--r-sm)}
+  kbd,.kbtn{border-radius:5px}
+  .kbtn{min-height:32px}
+
+  /* crypto donate: coin logo + QR */
   .cointop{display:flex;align-items:center;gap:10px;margin-top:4px}
   .clogo{flex:none;width:30px;height:30px}.clogo svg{width:100%;height:100%;display:block}
   #cname{font:400 14px var(--disp);text-transform:uppercase;letter-spacing:.4px}
@@ -381,65 +531,78 @@
   .cqr img,.cqr canvas{display:block;width:150px;height:150px}
   .cqr.empty{display:none}
 
-  /* ---------- footer social icons + disclaimer ---------- */
-  .foot{flex-wrap:wrap;gap:4px 14px}
-  .foot .soc{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:var(--r-pill);
-    border:1px solid var(--edge);background:rgba(255,255,255,.04);color:#c9ced6;transition:color .15s,border-color .15s,background .15s}
-  .foot .soc:hover{color:var(--gold);border-color:var(--gold);background:rgba(255,255,255,.08)}
-  .foot .soc svg{width:15px;height:15px;fill:currentColor}
-  .foot .disc{flex-basis:100%;order:9;color:var(--mute);font-size:10.5px;line-height:1.4;white-space:normal;margin-top:2px}
-  @media(max-width:900px){ .foot .disc{flex-basis:auto;text-align:center} }
-  /* let the bottom bar grow to fit the icons + disclaimer line */
-  .promptbar{height:auto;min-height:46px;padding-top:6px;padding-bottom:6px;align-items:center}
-  .credits-logo{display:inline-flex;gap:6px;align-items:center}
+  /* ---------- access: visible focus, contrast, decorative markers, thumb-sized targets ---------- */
+  .mi:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+  .mi.on>small{color:#fff}
+  .mi::after{content:"\25B6" / ""}
+  h4::before{content:"\00BB  " / ""}
+  .srow.off .btn:disabled{opacity:1}
+  .cryptobox .seg{--accd:#8a6400}
+  .pnhead p,.launchnote{text-shadow:0 1px 3px #000}
+  label.srow{cursor:pointer}
+  @media(pointer:coarse){
+    .tab,.seg button,.btn,.btn.sm,.kbtn,.sinput,.tb-lang,.tb-discord,.tb-launch{min-height:44px}
+    .foot .soc{width:44px;height:44px}
+    .sinput,.tb-lang{font-size:16px}
+  }
 
-  /* ---------- road to launch (milestone checklist) ---------- */
-  .roadmap .rm-pct{font:400 11px var(--disp);text-transform:uppercase;letter-spacing:.5px;color:var(--gold)}
-  .rm-bar{height:8px;border-radius:var(--r-pill);background:rgba(255,255,255,.08);overflow:hidden;margin:2px 0 14px}
-  .rm-bar i{display:block;height:100%;width:0;border-radius:var(--r-pill);background:linear-gradient(90deg,#ffb032,#ff6a2c 60%,#e3001b);box-shadow:0 0 10px rgba(255,120,30,.6);transition:width 1s cubic-bezier(.2,.8,.2,1)}
-  .rm-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:2px 22px}
-  @media(max-width:700px){.rm-list{grid-template-columns:1fr}}
-  .rm-list li{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--edge);font-size:13px;color:var(--dim)}
-  .rm-list li.done{color:#e7eef6}
-  .rm-ic{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;line-height:1;border:1px solid var(--line2);color:var(--mute)}
-  .rm-list li.done .rm-ic{background:var(--green);border-color:var(--green);color:#042313;font-weight:bold}
-  .rm-soon{font:400 8px var(--disp);text-transform:uppercase;color:#cdd3dc;background:#2a2f38;border-radius:var(--r-pill);padding:3px 7px;margin-left:auto}
-
-  /* the Play Online hero: more cinematic */
-  .ohero{border-radius:var(--r-lg);border:1px solid var(--edge);border-left:3px solid var(--red);box-shadow:var(--shadow-lg);padding:22px 24px;
-    background:linear-gradient(120deg,rgba(227,0,27,.26),rgba(20,80,214,.2) 68%,rgba(8,10,14,.92))}
-  .ohero h3{margin-top:10px;font-size:clamp(22px,2.6vw,32px)}
-  .oh-tag{letter-spacing:.18em}
-  .oh-actions{gap:12px}
-  .oh-actions .btn{padding:12px 24px;font-size:12.5px}
-
-  /* stat tiles: rounded, bolder numbers */
-  .oh-stats{gap:12px;margin-top:18px}
-  .ost{border-radius:var(--r-sm);background:rgba(0,0,0,.42);border:1px solid var(--edge);border-top-width:2px;padding:13px 16px}
-  .ost b{font-size:30px}
-
-  /* solo divider + step cards */
-  .solohead{margin-top:6px;padding-top:14px;border-top:1px solid var(--edge)}
-  .s3{border-radius:var(--r);border:1px solid var(--edge);border-top:3px solid var(--gold);box-shadow:var(--shadow);transition:transform .12s ease,border-color .15s}
-  .s3:hover{transform:translateY(-2px)}
-  .s3.final{border-top-color:var(--red)}
-
-  /* play stage */
-  .stage{border-radius:var(--r);border:1px solid var(--edge);box-shadow:var(--shadow)}
-
-  /* settings / controls surfaces, inputs, chips */
-  .tab{border-radius:var(--r-sm) var(--r-sm) 0 0}
-  .seg{border-radius:var(--r-sm);background:rgba(0,0,0,.55)}
-  .seg button{border-radius:calc(var(--r-sm) - 2px)}
-  .sinput{border-radius:var(--r-sm);background:rgba(0,0,0,.5)}
-  .dtile{border-radius:var(--r-sm)}
-  .soon{border-radius:var(--r-pill)}
-  .toast{border-radius:var(--r-sm);box-shadow:var(--shadow-lg)}
-  .addr,.tryit{border-radius:var(--r-sm)}
-  kbd,.kbtn{border-radius:5px}
-
-  /* nav rows: gentle rounding on the active slab */
-  .mi{border-radius:0 var(--r-sm) var(--r-sm) 0}
+  /* ---------- narrow screens: the page scrolls, the menu becomes a sticky tab row ---------- */
+  @media(max-width:1100px){
+    :root{--pad:24px}
+    .modes{grid-template-columns:1fr}
+  }
+  @media(max-width:900px){
+    :root{--pad:14px}
+    body{display:block}
+    .sitebar{flex-wrap:wrap;min-height:0;padding-top:12px}
+    .herolive{display:none}
+    .app{display:block;height:auto;padding:10px var(--pad) 22px}
+    .brand{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+    .presents{flex-basis:100%;font-size:9px;line-height:1.5}
+    .presents span{display:inline}
+    .presents span+span::before{content:" · "}
+    .kanji{display:none}
+    .wordmark{font-size:clamp(28px,8.4vw,40px)}
+    .dubbadge{margin-top:0}
+    .mainnav{position:sticky;top:0;z-index:25;margin:12px calc(var(--pad) * -1) 0;padding:9px var(--pad);
+      background:rgba(4,5,8,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--edge);border-bottom:1px solid var(--edge)}
+    .menu{flex-direction:row;gap:6px;margin:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    .menu::-webkit-scrollbar{display:none}
+    .menu li{flex:none}
+    .mi{width:auto;min-height:40px;white-space:nowrap;padding:10px 15px;font-size:11px;border-radius:var(--r-pill);border:1px solid var(--edge);background:rgba(255,255,255,.05);color:#d5dbe4;text-shadow:none}
+    .mi::before,.mi::after{display:none}
+    .mi>small,.mi.on>small{display:none}
+    .mi.on{background:linear-gradient(180deg,#ff3347,#d40022);border-color:#ff7786;color:#fff}
+    .panels{overflow:visible;padding:0;margin-top:16px}
+    .pn{scroll-margin-top:70px}
+    .pnhead{flex-direction:column;align-items:flex-start;gap:4px}
+    .promptbar{grid-template-columns:1fr;justify-items:center;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+    .toast{bottom:20px;max-width:calc(100vw - 28px)}
+    #hints{display:none}
+    .rm-list{grid-template-columns:1fr}
+    .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+    .tabs::-webkit-scrollbar{display:none}
+    .tab{flex:none;min-height:42px}
+    .srow{flex-wrap:wrap}.seg{min-width:0;width:100%}
+    .seg button{min-height:42px}
+    .sinput{max-width:none}
+    .keys,.legend{grid-template-columns:1fr}
+  }
+  @media(max-width:560px){
+    .sitebar{flex-wrap:nowrap;gap:8px}
+    .tb-launch{padding:8px 11px;letter-spacing:0;white-space:nowrap}
+    .tb-discord span{display:none}
+    .tb-discord{padding:8px 12px}
+    .tb-lang{min-width:0;max-width:128px}
+    .mode{padding:18px 16px 16px}
+    .oh-actions{width:100%}
+    .oh-actions .btn.big{flex:1 1 100%}
+    .ost b{font-size:22px}
+    .ost span{font-size:9px}
+    .box{padding:16px 14px}
+    details.box>summary{padding:14px}
+    details.box>.dbody{padding:0 14px 16px}
+  }
 </style>
 </head>
 <body>
@@ -476,17 +639,16 @@
     window.MC3_LAUNCH = { pct: pct, done: done, total: total };
     var f = document.getElementById('tlfill'), l = document.getElementById('tlpct'), tl = document.getElementById('tl');
     tl.setAttribute('aria-valuenow', pct);
+    tl.setAttribute('aria-valuetext', pct + '% to launch, ' + done + ' of ' + total + ' milestones done');
     tl.title = done + ' of ' + total + ' launch milestones done';
     l.textContent = pct >= 100 ? 'LIVE' : pct + '% to launch';
     requestAnimationFrame(function () { requestAnimationFrame(function () { f.style.width = pct + '%'; }); });
   })();
 </script>
-<div class="herolive" id="herolive"><span class="dot"></span><span id="herolivetx">Browser version</span></div>
-<div class="topbar" id="topbar">
-  <a class="tb-discord" href="https://discord.gg/shTwPRGX7f" target="_blank" rel="noopener" aria-label="Join the Discord">
-    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20.3 4.5A19 19 0 0 0 15.6 3l-.3.5a14 14 0 0 1 4.2 2 13 13 0 0 0-11.1 0 14 14 0 0 1 4.2-2L12.4 3A19 19 0 0 0 7.7 4.5 20 20 0 0 0 4 17.6a19 19 0 0 0 5.8 3l.8-1.3a12 12 0 0 1-2-1l.5-.3a13 13 0 0 0 11.8 0l.5.3a12 12 0 0 1-2 1l.8 1.3a19 19 0 0 0 5.8-3 20 20 0 0 0-3.7-13.1zM9.5 14.6c-.9 0-1.7-.9-1.7-1.9s.7-2 1.7-2 1.7.9 1.7 2-.8 1.9-1.7 1.9zm5 0c-.9 0-1.7-.9-1.7-1.9s.7-2 1.7-2 1.7.9 1.7 2-.8 1.9-1.7 1.9z"/></svg>
-    <span data-i18n="nav.discord">Join the Discord</span>
-  </a>
+<header class="sitebar" id="topbar">
+  <div class="herolive" id="herolive"><span class="dot"></span><span id="herolivetx">Browser version</span></div>
+  <a class="tb-launch" id="tb-launch" href="#road" title="See the road to launch"></a>
+  <span class="sb-gap"></span>
   <select class="tb-lang" id="lang-pick" aria-label="Language">
     <option value="en" lang="en">English</option>
     <option value="fr" lang="fr">Français</option>
@@ -510,22 +672,26 @@
     <option value="ko" lang="ko">한국어</option>
     <option value="zh-Hant" lang="zh-Hant">繁體中文</option>
   </select>
-</div>
+  <a class="tb-discord" href="https://discord.gg/shTwPRGX7f" target="_blank" rel="noopener" aria-label="Join the Discord">
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20.3 4.5A19 19 0 0 0 15.6 3l-.3.5a14 14 0 0 1 4.2 2 13 13 0 0 0-11.1 0 14 14 0 0 1 4.2-2L12.4 3A19 19 0 0 0 7.7 4.5 20 20 0 0 0 4 17.6a19 19 0 0 0 5.8 3l.8-1.3a12 12 0 0 1-2-1l.5-.3a13 13 0 0 0 11.8 0l.5.3a12 12 0 0 1-2 1l.8 1.3a19 19 0 0 0 5.8-3 20 20 0 0 0-3.7-13.1zM9.5 14.6c-.9 0-1.7-.9-1.7-1.9s.7-2 1.7-2 1.7.9 1.7 2-.8 1.9-1.7 1.9zm5 0c-.9 0-1.7-.9-1.7-1.9s.7-2 1.7-2 1.7.9 1.7 2-.8 1.9-1.7 1.9z"/></svg>
+    <span data-i18n="nav.discord">Join the Discord</span>
+  </a>
+</header>
 
 <div class="app">
   <header class="brand">
-    <div class="presents">Clyde Junior Presents<br>Fan Project</div>
-    <div class="kanji">湾岸</div>
+    <div class="presents"><span>Clyde Junior Presents</span><span>Fan Project</span></div>
+    <div class="kanji" lang="ja" aria-hidden="true">湾岸</div>
     <h1 class="wordmark">Midnight Club <span class="three">3</span></h1>
     <div class="dubbadge"><span class="dub">DUB</span><span class="edi">Edition</span></div>
   </header>
 
-  <nav aria-label="Main menu">
+  <nav class="mainnav" aria-label="Main menu">
     <ul class="menu">
       <li><button class="mi on" data-item="play"><span id="playlabel" data-i18n="menu.play">Play</span><small data-i18n="menu.play.d">Runs right in your browser. Keyboard or controller.</small></button></li>
       <li><button class="mi" data-item="howto"><span data-i18n="menu.howto">How to Play</span><small data-i18n="menu.howto.d">See the controls for keyboard, Xbox and PlayStation.</small></button></li>
       <li><button class="mi" data-item="settings"><span data-i18n="menu.settings">Settings</span><small data-i18n="menu.settings.d">Picture, sound, intro movies and keys.</small></button></li>
-      <li><button class="mi" data-item="support"><span data-i18n="menu.support">Support</span><small data-i18n="menu.support.d">Donations keep the project going. Nothing is pay-to-win.</small></button></li>
+      <li><button class="mi" data-item="support"><span data-i18n="menu.support">Support</span><small data-i18n="menu.support.d">Donations keep the project going.</small></button></li>
       <li><button class="mi" data-item="credits"><span data-i18n="menu.credits">Credits</span><small data-i18n="menu.credits.d">Who made this, what it runs on, and the Discord.</small></button></li>
     </ul>
   </nav>
@@ -535,56 +701,61 @@
     <!-- PLAY -->
     <section class="pn on" id="pn-play" aria-label="Play">
       <div class="pnhead"><h2 data-i18n="menu.play">Play</h2><p data-i18n="play.sub">Your own copy of the game, running in your browser.</p></div>
-      <div class="ohero" id="ohero">
-        <span class="oh-tag" data-i18n="oh.tag">Play Online · Live</span>
-        <h3 data-i18n="oh.title">One city. Everybody in it.</h3>
-        <p data-i18n="oh.body">Hit <b>Play Online</b> and you drop straight into the streets with every other driver on the server — no lobby, no waiting room. One shared San Diego, free roam, same world for all of us. Want it quiet? <b>Play</b> still runs your own career solo. Want your crew only? Set a <b>private room code</b> in Settings &rsaquo; Online and nobody else rolls up.</p>
-        <div class="oh-actions">
-          <button class="btn primary" id="playonlinebtn" data-i18n="oh.play">Play Online</button>
-          <button class="btn" data-goto="settings" data-pane="s-online" data-i18n="oh.settings">Online settings</button>
+      <p class="touchnote" id="touchnote" hidden>Heads up: the game needs a computer with a keyboard or a controller. Phones and tablets aren't supported yet.</p>
+      <ul class="reqs">
+        <li class="lbl"><h4 data-i18n="needs.title">What you need</h4></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span data-i18n="req.browser">Chrome or Edge on a computer</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M9.5 6V3M14.5 6V3M9.5 21v-3M14.5 21v-3M3 9.5h3M3 14.5h3M18 9.5h3M18 14.5h3"/></svg><span data-i18n="req.mem">4 GB of free memory</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg><span data-i18n="req.disc">Your own MC3 disc image (.iso)</span></li>
+      </ul>
+      <div class="modes">
+        <div class="mode online" id="ohero">
+          <div class="mode-top"><span class="oh-tag" data-i18n="oh.play">Play Online</span><span class="chip" title="The shared server is live; the in-game free-roam drop is still landing">Beta</span></div>
+          <h3 data-i18n="oh.title">One city. Everybody in it.</h3>
+          <p data-i18n="oh.body">Free roam with every driver on the server. No lobby, no waiting room.</p>
+          <div class="oh-actions">
+            <button class="btn primary big" id="playonlinebtn" data-i18n="oh.play">Play Online</button>
+            <button class="btn ghost" data-goto="settings" data-pane="s-online" data-i18n="oh.settings">Online settings</button>
+          </div>
           <span class="oh-meta" id="oh-meta"></span>
+          <div class="oh-stats" id="oh-stats" hidden>
+            <div class="ost"><b id="st-total">0</b><span><span class="dot"></span><span data-i18n="st.online">drivers online</span></span></div>
+            <div class="ost live-roam"><b id="st-roam">0</b><span data-i18n="st.roam">in free roam</span></div>
+            <div class="ost live-race"><b id="st-race">0</b><span data-i18n="st.race">races &amp; private lobbies</span></div>
+          </div>
+          <p class="oh-stats-note" id="oh-stats-note" data-i18n="st.offline" hidden>Live player count appears when the server is up.</p>
         </div>
-        <div class="oh-stats" id="oh-stats" hidden>
-          <div class="ost"><b id="st-total">0</b><span><span class="dot"></span><span data-i18n="st.online">drivers online</span></span></div>
-          <div class="ost live-roam"><b id="st-roam">0</b><span data-i18n="st.roam">in free roam</span></div>
-          <div class="ost live-race"><b id="st-race">0</b><span data-i18n="st.race">races &amp; private lobbies</span></div>
-        </div>
-        <p class="oh-stats-note" id="oh-stats-note" data-i18n="st.offline" hidden>Live player count appears when the server is up.</p>
-      </div>
-      <div class="solohead"><span data-i18n="solo.title">Play solo</span><small data-i18n="solo.sub">Career, arcade and time trials — on your own, offline.</small></div>
-      <div class="stage" id="stage">
-        <div id="over">
+        <div class="mode solo stage" id="stage">
           <div id="ov-idle">
-            <div class="pbtn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+            <span class="oh-tag" data-i18n="solo.title">Play solo</span>
+            <h3 data-i18n="solo.head">Your career. Your pace.</h3>
+            <p data-i18n="solo.sub">Career, arcade and time trials — on your own.</p>
+            <button class="btn gold big" id="soloplaybtn" data-i18n="solo.title">Play solo</button>
             <div class="press" id="presstx">Press Enter to start</div>
-            <div class="press-sub">The game opens in its own tab and runs on your computer. Click Play there to start it with sound.</div>
+            <ul class="solo-modes" aria-label="Game modes"><li>Career</li><li>Arcade</li><li>Race Editor</li></ul>
           </div>
           <div id="ov-soon" hidden>
+            <span class="oh-tag" data-i18n="solo.title">Play solo</span>
             <div class="soonbig">In development</div>
             <div class="press-sub">The browser version isn't public yet. We're still getting it up to full speed. Join the Discord to hear when it opens.</div>
             <a class="btn discord" href="https://discord.gg/shTwPRGX7f" target="_blank" rel="noopener">Join the Discord</a>
           </div>
         </div>
       </div>
-      <p class="fine" id="gamelink"></p>
-      <div class="steps3">
-        <button class="s3" data-goto="howto"><span class="n">1</span><span><b data-i18n="step1.t">Pick your controls</b><span data-i18n="step1.d">Keyboard, or an Xbox or PlayStation controller.</span></span></button>
-        <button class="s3" data-goto="settings" data-pane="s-game"><span class="n">2</span><span><b data-i18n="step2.t">Set it up</b><span data-i18n="step2.d">Picture, sound, intro movies and keys.</span></span></button>
-        <button class="s3 final" id="s3play"><span class="n">3</span><span><b id="s3playt">Press Play</b><span data-i18n="step3.d">The game opens in a new tab. Then hit the streets of San Diego.</span></span></button>
-      </div>
-      <div class="box needs">
-        <h4 data-i18n="needs.title">What you need</h4>
-        <ul class="credlist">
-          <li><b>Chrome or Edge on a computer</b>, with a graphics card from the last few years</li>
-          <li><b>About 4 GB of free memory</b>: the game reserves it when it starts. If it ever won't start, close its tab and press Play again for a fresh one.</li>
-          <li><b>Keep the game's tab in front</b>: it pauses while its tab is hidden.</li>
-        </ul>
-      </div>
-      <div class="box roadmap">
-        <div class="shead"><h4 data-i18n="road.title">Road to launch</h4><span class="rm-pct" id="rm-pct"></span></div>
-        <div class="rm-bar"><i id="rm-fill"></i></div>
-        <ul class="rm-list" id="rm-list"></ul>
-      </div>
+      <p class="launchnote"><span data-i18n="play.note">Opens in a new tab. The first run asks for your disc image. Nothing is uploaded.</span><span id="gamelink"></span></p>
+      <details class="box tips">
+        <summary><h4 data-i18n="tips.title">Good to know</h4></summary>
+        <div class="dbody"><ul>
+          <li><b>Won't start?</b> Close the game's tab and press Play again. The game reserves about 4 GB, and a fresh tab clears it.</li>
+          <li><b>Keep the game's tab in front.</b> It pauses while its tab is hidden.</li>
+          <li><b>A graphics card from the last few years</b> gets you the best frame rate.</li>
+          <li>Check your <button class="lnk" data-goto="howto">controls</button> and <button class="lnk" data-goto="settings" data-pane="s-game">picture and sound</button> before you start.</li>
+        </ul></div>
+      </details>
+      <details class="box roadmap" id="road" open>
+        <summary><h4 data-i18n="road.title">Road to launch</h4><div class="rm-bar"><i id="rm-fill"></i></div><span class="rm-pct" id="rm-pct"></span></summary>
+        <div class="dbody"><ul class="rm-list" id="rm-list"></ul></div>
+      </details>
     </section>
 
     <!-- HOW TO PLAY -->
@@ -592,10 +763,10 @@
       <div class="pnhead"><h2 data-i18n="menu.howto">How to Play</h2><p data-i18n="howto.sub">Same controls for everyone — pick what you've got.</p></div>
       <div class="box">
         <div class="devtiles" role="tablist" aria-label="Input device">
-          <button class="dtile on" data-dev="kb" role="tab"><svg viewBox="0 0 34 24" aria-hidden="true"><rect x="1" y="3" width="32" height="18" rx="2"/><path d="M6 9h2M11 9h2M16 9h2M21 9h2M26 9h2M6 14h2M26 14h2M11 14h12"/></svg>Keyboard</button>
-          <button class="dtile" data-dev="xb" role="tab"><svg viewBox="0 0 34 24" aria-hidden="true"><path d="M9 5h16c4 0 7 5 7 11 0 4-2 6-4 6-2 0-3-2-5-4H11c-2 2-3 4-5 4-2 0-4-2-4-6 0-6 3-11 7-11z"/><path d="M9 11v5M6.5 13.5h5"/><circle cx="24" cy="11" r="1.2"/><circle cx="27" cy="14" r="1.2"/></svg>Xbox</button>
-          <button class="dtile" data-dev="ps" role="tab"><svg viewBox="0 0 34 24" aria-hidden="true"><path d="M9 5h16c4 0 7 5 7 11 0 4-2 6-4 6-2 0-3-2-5-4H11c-2 2-3 4-5 4-2 0-4-2-4-6 0-6 3-11 7-11z"/><path d="M22 10l3 3M25 10l-3 3"/><circle cx="12" cy="17" r="1.6"/><circle cx="22" cy="17" r="1.6"/></svg>PlayStation</button>
-          <button class="dtile" data-dev="touch" role="tab"><svg viewBox="0 0 34 24" aria-hidden="true"><rect x="2" y="4" width="30" height="16" rx="3"/><circle cx="8" cy="15" r="2"/><circle cx="26" cy="15" r="2.5"/></svg>Touch</button>
+          <button class="dtile on" data-dev="kb" role="tab" aria-selected="true"><svg viewBox="0 0 34 24" aria-hidden="true"><rect x="1" y="3" width="32" height="18" rx="2"/><path d="M6 9h2M11 9h2M16 9h2M21 9h2M26 9h2M6 14h2M26 14h2M11 14h12"/></svg>Keyboard</button>
+          <button class="dtile" data-dev="xb" role="tab" aria-selected="false"><svg viewBox="0 0 34 24" aria-hidden="true"><path d="M9 5h16c4 0 7 5 7 11 0 4-2 6-4 6-2 0-3-2-5-4H11c-2 2-3 4-5 4-2 0-4-2-4-6 0-6 3-11 7-11z"/><path d="M9 11v5M6.5 13.5h5"/><circle cx="24" cy="11" r="1.2"/><circle cx="27" cy="14" r="1.2"/></svg>Xbox</button>
+          <button class="dtile" data-dev="ps" role="tab" aria-selected="false"><svg viewBox="0 0 34 24" aria-hidden="true"><path d="M9 5h16c4 0 7 5 7 11 0 4-2 6-4 6-2 0-3-2-5-4H11c-2 2-3 4-5 4-2 0-4-2-4-6 0-6 3-11 7-11z"/><path d="M22 10l3 3M25 10l-3 3"/><circle cx="12" cy="17" r="1.6"/><circle cx="22" cy="17" r="1.6"/></svg>PlayStation</button>
+          <button class="dtile" data-dev="touch" role="tab" aria-selected="false"><svg viewBox="0 0 34 24" aria-hidden="true"><rect x="2" y="4" width="30" height="16" rx="3"/><circle cx="8" cy="15" r="2"/><circle cx="26" cy="15" r="2.5"/></svg>Touch</button>
         </div>
         <div class="detect" id="detect">No controller detected. Plug one in and press any button.</div>
 
@@ -680,25 +851,25 @@
     <section class="pn" id="pn-settings" aria-label="Settings">
       <div class="pnhead"><h2 data-i18n="menu.settings">Settings</h2><p data-i18n="settings.sub">Saved in this browser. Used the next time you press Play.</p></div>
       <div class="box">
-        <div class="tabs">
-          <button class="tab on" data-pane="s-game" data-i18n="tab.game">Game</button>
-          <button class="tab" data-pane="s-controls" data-i18n="tab.controls">Controls</button>
-          <button class="tab" data-pane="s-saves" data-i18n="tab.saves">Saves</button>
-          <button class="tab" data-pane="s-online" data-i18n="tab.online">Online</button>
-          <button class="tab" data-pane="s-crews" data-i18n="tab.crews">Friends &amp; crews</button>
-          <button class="tab" data-pane="s-mods" data-i18n="tab.mods">Mods</button>
+        <div class="tabs" role="tablist" aria-label="Settings sections">
+          <button class="tab on" role="tab" aria-selected="true" data-pane="s-game" data-i18n="tab.game">Game</button>
+          <button class="tab" role="tab" aria-selected="false" data-pane="s-controls" data-i18n="tab.controls">Controls</button>
+          <button class="tab" role="tab" aria-selected="false" data-pane="s-saves" data-i18n="tab.saves">Saves</button>
+          <button class="tab" role="tab" aria-selected="false" data-pane="s-online" data-i18n="tab.online">Online</button>
+          <button class="tab later" role="tab" aria-selected="false" title="Coming later" data-pane="s-crews" data-i18n="tab.crews">Friends &amp; crews</button>
+          <button class="tab later" role="tab" aria-selected="false" title="Coming later" data-pane="s-mods" data-i18n="tab.mods">Mods</button>
         </div>
 
         <div class="pane on" id="s-game">
           <div class="shead"><h4>Picture</h4></div>
           <div class="srow"><span>Resolution <small>· higher is sharper but needs a stronger graphics card</small></span><div class="seg" id="gs-scale"><button data-v="0.5">0.5×</button><button data-v="1">1×</button><button data-v="1.5">1.5×</button><button data-v="2">2×</button></div></div>
           <div class="srow"><span>Screen shape</span><div class="seg" id="gs-fill"><button data-v="1">Fill 16:9</button><button data-v="0">Original 4:3</button></div></div>
-          <div class="srow"><span>Smooth edges <small>· FXAA</small></span><input type="checkbox" class="chk" id="gs-fxaa"></div>
-          <div class="srow" id="gs-sharp-row"><span>Sharpening <small>· with smooth edges on</small></span><span class="rng"><input type="range" id="gs-sharp" min="0" max="100" step="5"><b id="gs-sharp-v"></b></span></div>
+          <label class="srow"><span>Smooth edges <small>· FXAA</small></span><input type="checkbox" class="chk" id="gs-fxaa"></label>
+          <div class="srow" id="gs-sharp-row"><span>Sharpening <small>· with smooth edges on</small></span><span class="rng"><input type="range" id="gs-sharp" aria-label="Sharpening" min="0" max="100" step="5"><b id="gs-sharp-v"></b></span></div>
           <div class="shead"><h4>Sound</h4></div>
-          <div class="srow"><span>Sound</span><input type="checkbox" class="chk" id="gs-audio"></div>
-          <div class="srow" id="gs-vol-row"><span>Game volume</span><span class="rng"><input type="range" id="gs-vol" min="0" max="100" step="5"><b id="gs-vol-v"></b></span></div>
-          <div class="srow" id="gs-mvol-row"><span>Movie volume</span><span class="rng"><input type="range" id="gs-mvol" min="0" max="100" step="5"><b id="gs-mvol-v"></b></span></div>
+          <label class="srow"><span>Sound</span><input type="checkbox" class="chk" id="gs-audio"></label>
+          <div class="srow" id="gs-vol-row"><span>Game volume</span><span class="rng"><input type="range" id="gs-vol" aria-label="Game volume" min="0" max="100" step="5"><b id="gs-vol-v"></b></span></div>
+          <div class="srow" id="gs-mvol-row"><span>Movie volume</span><span class="rng"><input type="range" id="gs-mvol" aria-label="Movie volume" min="0" max="100" step="5"><b id="gs-mvol-v"></b></span></div>
           <div class="shead"><h4>Start-up</h4></div>
           <div class="srow"><span>Intro movies <small>· the two Rockstar logos always play, like on the Xbox</small></span><div class="seg" id="gs-movies"><button data-v="all">Play</button><button data-v="skip">Skip</button></div></div>
           <div class="shead"><h4>Speed</h4></div>
@@ -706,7 +877,7 @@
           <div class="srow"><span>Experimental speed boost <small>· uniform-buffer path; help on some graphics cards</small></span><div class="seg" id="gs-cubo"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
           <p class="fine">Leave these on the defaults unless the game runs slow or the picture looks wrong. Draw batching is on for everyone; the speed boost is still being tuned.</p>
           <div class="shead"><h4>Troubleshooting</h4></div>
-          <div class="srow"><span>Show the game's log in its own tab <small>· paste it in the Discord if you hit a bug</small></span><input type="checkbox" class="chk" id="gs-log"></div>
+          <label class="srow"><span>Show the game's log in its own tab <small>· paste it in the Discord if you hit a bug</small></span><input type="checkbox" class="chk" id="gs-log"></label>
           <p class="fine">Everything else is in the game's own Options menu and saves with your profile.</p>
           <div class="shead"><span></span><button class="btn sm" id="gsreset">Reset to defaults</button></div>
         </div>
@@ -742,15 +913,17 @@
           <div class="srow"><span>You're connecting to <small>· where Play Online sends you</small></span><span class="oh-meta" id="online-status"></span></div>
           <div class="shead"><h4>Private room <span class="soon">optional</span></h4></div>
           <p class="fine">Pick a code and share it with your crew. Everyone who types the same code online lands in a world of their own — nobody else can roll up. Blank = the public server.</p>
-          <div class="srow"><span>Room code</span><span class="btnpair"><input class="sinput" id="gs-room" placeholder="e.g. dub-crew" maxlength="32" autocomplete="off" spellcheck="false"><button class="btn sm" id="gs-room-copy">Copy invite</button></span></div>
+          <div class="srow"><span>Room code</span><span class="btnpair"><input class="sinput" id="gs-room" aria-label="Room code" placeholder="e.g. dub-crew" maxlength="32" autocomplete="off" spellcheck="false"><button class="btn sm" id="gs-room-copy">Copy invite</button></span></div>
+          <details class="adv"><summary>Advanced: relay and System Link</summary>
           <div class="shead"><h4>Relay server <span class="soon">advanced</span></h4></div>
           <p class="fine">The relay is the little service that passes players to each other. Leave this blank to use the one running alongside the game. Point it somewhere else — say a hosted one — with its address, like <code>wss://mc3-relay.example.workers.dev</code>.</p>
-          <div class="srow"><span>Relay address</span><input class="sinput" id="gs-relay" placeholder="ws://localhost:8090 (default)" autocomplete="off" spellcheck="false"></div>
+          <div class="srow"><span>Relay address</span><input class="sinput" id="gs-relay" aria-label="Relay address" placeholder="Leave blank for the default" autocomplete="off" spellcheck="false"></div>
           <div class="shead"><h4>System Link <span class="soon">experimental</span></h4></div>
           <p class="fine">Turns on the game's own Xbox network stack so its real System Link lobbies and races can run over the relay. It's still being built — leave it off for free roam. When it's off, Play Online uses the ghost-car path instead.</p>
-          <div class="srow"><span>Turn on System Link networking</span><input type="checkbox" class="chk" id="gs-netlink"></div>
+          <label class="srow"><span>Turn on System Link networking</span><input type="checkbox" class="chk" id="gs-netlink"></label>
+          </details>
           <div class="srow"><span></span><span class="btnpair"><button class="btn primary sm" id="gs-online-play" data-i18n="oh.play">Play Online</button><button class="btn sm" id="gsonlinereset">Reset online</button></span></div>
-          <p class="fine">Each driver still runs their own copy of the game, so your picture, sound and keys stay yours. These online settings go to the game on the link when you press Play Online.</p>
+          <p class="fine">Each driver still runs their own copy of the game, so your picture, sound and keys stay yours. These settings are sent to the game when you press Play Online.</p>
         </div>
 
         <div class="pane" id="s-crews">
@@ -805,7 +978,7 @@
           <a class="btn sm" href="https://clydejuniorscripts.itch.io/" target="_blank" rel="noopener">itch.io</a>
           <a class="btn sm discord" href="https://discord.gg/shTwPRGX7f" target="_blank" rel="noopener">Discord</a>
         </div>
-        <p class="dim">Midnight Club 3: DUB Edition running in your browser: the Xbox game's code, recompiled to WebAssembly. Each player runs their own copy on their own computer. There's no stream and no shared session.</p>
+        <p class="dim">Midnight Club 3: DUB Edition running in your browser: the Xbox game's code, recompiled to WebAssembly. Each player runs their own copy on their own computer. Nothing is streamed: the game runs on your machine.</p>
         <h4>Built on</h4>
         <ul class="credlist">
           <li><b>mcdub3-nx &amp; xboxrecomp</b> — the Xbox game's code, recompiled to C</li>
@@ -830,11 +1003,11 @@
     <a class="soc" href="https://clydejuniorscripts.itch.io/" target="_blank" rel="noopener" aria-label="itch.io" title="itch.io"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4.5 1 8.6c0 1.2.8 2.2 1.9 2.2 1 0 1.9-.9 1.9-2 0 1.1.9 2 2 2s2-.9 2-2c0 1.1.9 2 2 2s2-.9 2-2c0 1.1.8 2 1.9 2s2-.9 2-2c0 1.1.9 2 1.9 2 1.1 0 1.9-1 1.9-2.2L21 4.5A2 2 0 0 0 19.2 3H4.8A2 2 0 0 0 3 4.5zm1.9 7.8c-.4 0-.8-.1-1.1-.3v4.5c0 1 .8 1.5 1.7 1.5h12.9c.9 0 1.7-.5 1.7-1.5V12c-.3.2-.7.3-1.1.3-.6 0-1.2-.3-1.6-.7-.4.4-1 .7-1.7.7s-1.2-.3-1.6-.7c-.4.4-1 .7-1.7.7h-.1c-.7 0-1.3-.3-1.7-.7-.4.4-1 .7-1.6.7s-1.3-.3-1.7-.7c-.4.4-1 .7-1.6.7zm4.1 1.2h3c.4 0 .7.4.7.9l-.2 1.9c0 .3-.3.5-.6.5H9.1c-.3 0-.6-.2-.6-.5l-.2-1.9c0-.5.3-.9.7-.9z"/></svg></a>
     <a class="soc" href="https://discord.gg/shTwPRGX7f" target="_blank" rel="noopener" aria-label="Discord" title="Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 4.5A19 19 0 0 0 15.6 3l-.3.5a14 14 0 0 1 4.2 2 13 13 0 0 0-11.1 0 14 14 0 0 1 4.2-2L12.4 3A19 19 0 0 0 7.7 4.5 20 20 0 0 0 4 17.6a19 19 0 0 0 5.8 3l.8-1.3a12 12 0 0 1-2-1l.5-.3a13 13 0 0 0 11.8 0l.5.3a12 12 0 0 1-2 1l.8 1.3a19 19 0 0 0 5.8-3 20 20 0 0 0-3.7-13.1zM9.5 14.6c-.9 0-1.7-.9-1.7-1.9s.7-2 1.7-2 1.7.9 1.7 2-.8 1.9-1.7 1.9zm5 0c-.9 0-1.7-.9-1.7-1.9s.7-2 1.7-2 1.7.9 1.7 2-.8 1.9-1.7 1.9z"/></svg></a>
     <a class="soc" href="https://ko-fi.com/clydejuniorscripts" target="_blank" rel="noopener" aria-label="Ko-fi" title="Ko-fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.9 9.3c-.3-1.8-1.7-2.6-3-2.6H3.8c-1.3 0-2.1 1-2.1 2.6v6.5c0 3.1 2.5 5.6 5.6 5.6h6.3c2.7 0 5-2 5.4-4.6 2-.1 4-1.4 4-4.3 0-1.7-.1-2.5-.1-3.2zM12.9 18H7.7c-1.8 0-3.2-1.5-3.2-3.3V9.2h11.6v5.5c0 1.8-1.4 3.3-3.2 3.3zm6.8-5.5v-3.3h.8c1 0 1.4.6 1.4 1.6 0 1.1-.5 1.7-2.2 1.7z"/><path d="M11.4 10.4c-.5-.6-1.5-.7-2.1 0l-.3.3-.3-.3c-.6-.7-1.6-.6-2.1 0-.6.6-.6 1.6 0 2.2l2.4 2.4 2.4-2.4c.6-.6.6-1.6 0-2.2z" fill="#ff5e5b"/></svg></a>
-    <span class="disc">Midnight Club 3: DUB Edition is a trademark of Take‑Two Interactive. Unofficial fan project — not affiliated with or endorsed by Rockstar Games or Take‑Two. No game files are distributed; bring your own disc. All logos and trademarks are the property of their respective owners.</span>
   </div>
+  <p class="disc">Unofficial fan project, not affiliated with or endorsed by Rockstar Games or Take‑Two Interactive. No game files are distributed: bring your own disc. Midnight Club and all logos are trademarks of their owners.</p>
 </footer>
 
-<div class="toast" id="toast" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script>
   const $=id=>document.getElementById(id);
@@ -885,8 +1058,8 @@
   function gameURL(online){ const q=gameParams(online); return gameBase()+(q?'?'+q:''); }
 
   function setLive(text,cls){ $('herolive').className='herolive'+(cls?' '+cls:''); $('herolivetx').textContent=text; }
-  if(PLAYABLE){ setLive(LOCAL?'Browser version · test build':'Browser version · live','open'); $('gamelink').textContent='Play opens the game at '+gameBase()+' in a new tab.'; }
-  else { setLive('Browser version · in development','busy'); $('ov-idle').hidden=true; $('ov-soon').hidden=false; $('stage').classList.add('locked'); $('s3playt').textContent='Coming soon'; $('s3play').querySelector('b+span').textContent='Play opens right here once the browser version is ready.';
+  if(PLAYABLE){ setLive(LOCAL?'Browser version · test build':'Browser version · live','open'); $('gamelink').textContent=gameBase().replace(/^https?:\/\//,'').replace(/\/$/,''); }
+  else { setLive('Browser version · in development','busy'); $('ov-idle').hidden=true; $('ov-soon').hidden=false; $('stage').classList.add('locked'); 
     const ohm=$('oh-meta'); if(ohm) ohm.textContent='Opens once the browser version is public.'; }
 
   // Opens a NEW tab each time: the game reserves 4 GB, and a fresh tab is what fixes "cannot grow the memory".
@@ -899,13 +1072,13 @@
     if(w) flash(msg); else location.href=url;   // pop-up blocked (e.g. Start on a controller): go there in this tab
   }
   const go=()=>launch(false), goOnline=()=>launch(true);
-  $('over').onclick=e=>{ if(!e.target.closest('a')) go(); }; $('s3play').onclick=go;
+  $('soloplaybtn').onclick=go;
   $('playonlinebtn').onclick=goOnline; $('gs-online-play').onclick=goOnline;
 
   // ---------- main menu ----------
   const items=[...document.querySelectorAll('.mi')]; let menuIndex=0, level='menu';
   const pnOf=i=>$('pn-'+items[i].dataset.item);
-  const focusables=root=>[...root.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled])')].filter(el=>el.offsetParent!==null);
+  const focusables=root=>[...root.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),summary')].filter(el=>el.offsetParent!==null);
   function select(i,focus){ menuIndex=(i+items.length)%items.length;
     items.forEach((m,j)=>{ m.classList.toggle('on',j===menuIndex); m.setAttribute('aria-current',j===menuIndex?'page':'false'); });
     document.querySelectorAll('.pn').forEach(p=>p.classList.toggle('on',p===pnOf(menuIndex)));
@@ -918,7 +1091,7 @@
     if(pane){ const t=document.querySelector('.tab[data-pane="'+pane+'"]'); if(t) t.click(); }
     if(innerWidth<=900) pnOf(i).scrollIntoView({block:'start'}); }
   items.forEach((m,i)=>{ m.onmouseenter=()=>{ if(matchMedia('(hover:hover)').matches) select(i); };
-    m.onclick=()=>{ if(m.dataset.item==='play') { select(i); go(); } else { select(i); if(innerWidth<=900) pnOf(i).scrollIntoView({block:'start'}); } }; });
+    m.onclick=()=>{ if(m.dataset.item==='play'&&matchMedia('(hover:hover)').matches) { select(i); go(); } else { select(i); if(innerWidth<=900) pnOf(i).scrollIntoView({block:'start'}); } }; });
   document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>goto(b.dataset.goto,b.dataset.pane));
   document.addEventListener('focusin',e=>{ level=e.target.closest('#panels')?'panel':'menu'; hints(); });
 
@@ -934,7 +1107,7 @@
     if(capturing){ e.preventDefault(); e.stopImmediatePropagation(); const a=capturing; capturing=null; if(e.code!=='Escape') setKey(a,e.code); drawKeys(); return; }
     keys[e.code]=true;   // for the How to Play test
     const t=e.target, typing=t&&/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName);
-    if(level==='menu'){
+    if(level==='menu'&&!(t&&t.closest&&t.closest('.sitebar,.promptbar'))){   // menu keys never hijack the top bar or footer
       if(e.code==='ArrowDown'){ e.preventDefault(); select(menuIndex+1,true); }
       else if(e.code==='ArrowUp'){ e.preventDefault(); select(menuIndex-1,true); }
       else if(e.code==='Enter'||e.code==='Space'||e.code==='ArrowRight'){ e.preventDefault(); activate(menuIndex); }
@@ -961,7 +1134,7 @@
 
   // ---------- tabs (scoped to their own box) ----------
   document.querySelectorAll('.tabs').forEach(bar=>{ const box=bar.parentElement;
-    bar.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{ bar.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
+    bar.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{ bar.querySelectorAll('.tab').forEach(x=>{ x.classList.toggle('on',x===t); x.setAttribute('aria-selected',x===t); });
       box.querySelectorAll(':scope > .pane').forEach(p=>p.classList.toggle('on',p.id===t.dataset.pane)); }); });
   function setDev(dv){ document.querySelectorAll('.dtile').forEach(x=>{ x.classList.toggle('on',x.dataset.dev===dv); x.setAttribute('aria-selected',x.dataset.dev===dv); });
     document.querySelectorAll('.dev').forEach(p=>p.classList.toggle('on',p.id==='dev-'+dv));
@@ -988,7 +1161,7 @@
   // ---------- settings: the game's own options ----------
   const draws=[];
   const saveGS=()=>{ LS.set('mc3.game',GS); draws.forEach(f=>f()); };
-  function seg(id,get,set){ const bs=document.querySelectorAll('#'+id+' button'); const draw=()=>bs.forEach(b=>b.classList.toggle('on',b.dataset.v===String(get()))); bs.forEach(b=>b.onclick=()=>{ set(b.dataset.v); draw(); }); draws.push(draw); draw(); }
+  function seg(id,get,set){ const bs=document.querySelectorAll('#'+id+' button'); const draw=()=>bs.forEach(b=>{ const on=b.dataset.v===String(get()); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); bs.forEach(b=>b.onclick=()=>{ set(b.dataset.v); draw(); }); draws.push(draw); draw(); }
   function rng(id,key){ const r=$(id), draw=()=>{ r.value=GS[key]; $(id+'-v').textContent=GS[key]+'%'; }; r.oninput=()=>{ GS[key]=+r.value; saveGS(); }; draws.push(draw); draw(); }
   function chk(id,key){ const c=$(id), draw=()=>c.checked=!!GS[key]; c.onchange=()=>{ GS[key]=c.checked; saveGS(); }; draws.push(draw); draw(); }
   seg('gs-scale',()=>GS.scale,v=>{ GS.scale=v; saveGS(); });
@@ -1074,7 +1247,7 @@
 
   // ---------- start ----------
   const isTouch=()=>('ontouchstart' in window)||navigator.maxTouchPoints>0;
-  $('presstx').textContent=isTouch()&&!padConnected()?'Tap to start':'Press Enter to start';
+  { const phone=isTouch()&&!padConnected()&&(matchMedia('(hover:none) and (pointer:coarse)').matches||innerWidth<=600); $('presstx').textContent=phone?'':'Press Enter to start'; $('touchnote').hidden=!phone; }
   drawKeys(); drawLegend(); detectText(); pickDev();
   { const h=(location.hash||'').slice(1); const i=items.findIndex(m=>m.dataset.item===h); select(i>=0?i:0); }
 </script>
@@ -1135,6 +1308,17 @@
   // "Road to launch" heading (the milestone items stay in English)
   var RD={fr:"Route vers le lancement",de:"Weg zum Launch",it:"Verso il lancio",es:"Camino al lanzamiento","pt-BR":"Rumo ao lançamento",nl:"Op weg naar de lancering",sv:"Vägen till lansering",da:"Vejen til lancering",pl:"Droga do premiery",tr:"Lansmana doğru",ru:"Путь к запуску",uk:"Шлях до запуску",cs:"Cesta ke spuštění",sk:"Cesta k spusteniu",hu:"Út a megjelenésig",el:"Προς την κυκλοφορία",th:"เส้นทางสู่การเปิดตัว",ja:"ローンチまでの道のり",ko:"출시까지","zh-Hant":"上線之路"};
   for(var rl in RD){ if(DICT[rl]) DICT[rl]["road.title"]=RD[rl]; }
+  // design layer v3: the launch-pad strings (key -> language -> text)
+  var V3={
+    "oh.body":{fr:"Roam libre avec tous les pilotes du serveur. Pas de lobby, pas de salle d'attente.",de:"Freies Fahren mit allen Fahrern auf dem Server. Keine Lobby, kein Warteraum.",it:"Giro libero con tutti i piloti del server. Niente lobby, niente sala d'attesa.",es:"Rueda libre con todos los pilotos del servidor. Sin lobby, sin sala de espera.","pt-BR":"Mundo livre com todos os pilotos do servidor. Sem lobby, sem sala de espera.",nl:"Vrij rondrijden met elke rijder op de server. Geen lobby, geen wachtkamer.",sv:"Fri körning med alla förare på servern. Ingen lobby, inget väntrum.",da:"Fri kørsel med alle kørere på serveren. Ingen lobby, intet venteværelse.",pl:"Swobodna jazda ze wszystkimi kierowcami na serwerze. Bez lobby, bez poczekalni.",tr:"Sunucudaki tüm sürücülerle serbest dolaşım. Lobi yok, bekleme odası yok.",ru:"Свободная езда со всеми гонщиками на сервере. Без лобби и комнат ожидания.",uk:"Вільна їзда з усіма гонщиками на сервері. Без лобі та кімнат очікування.",cs:"Volná jízda se všemi řidiči na serveru. Žádné lobby, žádná čekárna.",sk:"Voľná jazda so všetkými vodičmi na serveri. Žiadne lobby, žiadna čakáreň.",hu:"Szabad száguldás a szerver összes versenyzőjével. Nincs lobbi, nincs váróterem.",el:"Ελεύθερη οδήγηση με όλους τους οδηγούς του server. Χωρίς lobby, χωρίς αναμονή.",th:"ขับฟรีโรมกับนักซิ่งทุกคนบนเซิร์ฟเวอร์ ไม่มีล็อบบี้ ไม่ต้องรอ",ja:"サーバー上の全ドライバーとフリーローム。ロビーも待機もなし。",ko:"서버의 모든 드라이버와 자유 주행. 로비도, 대기실도 없습니다.","zh-Hant":"與伺服器上所有車手一起自由馳騁。沒有大廳，不必等待。"},
+    "solo.head":{fr:"Votre carrière. Votre rythme.",de:"Deine Karriere. Dein Tempo.",it:"La tua carriera. Il tuo ritmo.",es:"Tu carrera. Tu ritmo.","pt-BR":"Sua carreira. Seu ritmo.",nl:"Jouw carrière. Jouw tempo.",sv:"Din karriär. Din takt.",da:"Din karriere. Dit tempo.",pl:"Twoja kariera. Twoje tempo.",tr:"Senin kariyerin. Senin tempon.",ru:"Ваша карьера. Ваш темп.",uk:"Ваша кар'єра. Ваш темп.",cs:"Tvoje kariéra. Tvoje tempo.",sk:"Tvoja kariéra. Tvoje tempo.",hu:"A te karriered. A te tempód.",el:"Η καριέρα σου. Ο ρυθμός σου.",th:"อาชีพของคุณ จังหวะของคุณ",ja:"自分のキャリアを、自分のペースで。",ko:"나만의 커리어, 나만의 속도.","zh-Hant":"你的生涯，你的節奏。"},
+    "req.browser":{fr:"Chrome ou Edge sur un ordinateur",de:"Chrome oder Edge auf einem Computer",it:"Chrome o Edge su un computer",es:"Chrome o Edge en un ordenador","pt-BR":"Chrome ou Edge em um computador",nl:"Chrome of Edge op een computer",sv:"Chrome eller Edge på en dator",da:"Chrome eller Edge på en computer",pl:"Chrome lub Edge na komputerze",tr:"Bilgisayarda Chrome veya Edge",ru:"Chrome или Edge на компьютере",uk:"Chrome або Edge на комп'ютері",cs:"Chrome nebo Edge na počítači",sk:"Chrome alebo Edge na počítači",hu:"Chrome vagy Edge számítógépen",el:"Chrome ή Edge σε υπολογιστή",th:"Chrome หรือ Edge บนคอมพิวเตอร์",ja:"パソコンの Chrome または Edge",ko:"컴퓨터의 Chrome 또는 Edge","zh-Hant":"電腦上的 Chrome 或 Edge"},
+    "req.mem":{fr:"4 Go de mémoire libre",de:"4 GB freier Arbeitsspeicher",it:"4 GB di memoria libera",es:"4 GB de memoria libre","pt-BR":"4 GB de memória livre",nl:"4 GB vrij geheugen",sv:"4 GB ledigt minne",da:"4 GB ledig hukommelse",pl:"4 GB wolnej pamięci",tr:"4 GB boş bellek",ru:"4 ГБ свободной памяти",uk:"4 ГБ вільної пам'яті",cs:"4 GB volné paměti",sk:"4 GB voľnej pamäte",hu:"4 GB szabad memória",el:"4 GB ελεύθερης μνήμης",th:"หน่วยความจำว่าง 4 GB",ja:"空きメモリ 4 GB",ko:"여유 메모리 4GB","zh-Hant":"4 GB 可用記憶體"},
+    "req.disc":{fr:"Votre propre image disque de MC3 (.iso)",de:"Dein eigenes MC3-Disc-Image (.iso)",it:"La tua immagine disco di MC3 (.iso)",es:"Tu propia imagen de disco de MC3 (.iso)","pt-BR":"Sua própria imagem de disco do MC3 (.iso)",nl:"Je eigen MC3-schijfkopie (.iso)",sv:"Din egen MC3-skivavbild (.iso)",da:"Dit eget MC3-diskbillede (.iso)",pl:"Własny obraz płyty MC3 (.iso)",tr:"Kendi MC3 disk imajın (.iso)",ru:"Свой образ диска MC3 (.iso)",uk:"Власний образ диска MC3 (.iso)",cs:"Vlastní obraz disku MC3 (.iso)",sk:"Vlastný obraz disku MC3 (.iso)",hu:"Saját MC3 lemezkép (.iso)",el:"Η δική σου εικόνα δίσκου MC3 (.iso)",th:"ไฟล์อิมเมจแผ่น MC3 ของคุณเอง (.iso)",ja:"自分の MC3 ディスクイメージ (.iso)",ko:"본인 소유의 MC3 디스크 이미지 (.iso)","zh-Hant":"你自己的 MC3 光碟映像檔 (.iso)"},
+    "play.note":{fr:"S'ouvre dans un nouvel onglet. Au premier lancement, le jeu demande votre image disque. Rien n'est envoyé.",de:"Öffnet sich in einem neuen Tab. Beim ersten Start fragt das Spiel nach deinem Disc-Image. Nichts wird hochgeladen.",it:"Si apre in una nuova scheda. Al primo avvio chiede la tua immagine disco. Non viene caricato nulla.",es:"Se abre en una pestaña nueva. La primera vez te pide tu imagen de disco. No se sube nada.","pt-BR":"Abre em uma nova aba. Na primeira vez, pede sua imagem de disco. Nada é enviado.",nl:"Opent in een nieuw tabblad. De eerste keer vraagt het spel om je schijfkopie. Er wordt niets geüpload.",sv:"Öppnas i en ny flik. Första gången frågar spelet efter din skivavbild. Inget laddas upp.",da:"Åbner i en ny fane. Første gang beder spillet om dit diskbillede. Intet bliver uploadet.",pl:"Otwiera się w nowej karcie. Przy pierwszym uruchomieniu gra poprosi o obraz płyty. Nic nie jest wysyłane.",tr:"Yeni bir sekmede açılır. İlk çalıştırmada disk imajını ister. Hiçbir şey yüklenmez.",ru:"Открывается в новой вкладке. При первом запуске игра попросит образ диска. Ничего никуда не загружается.",uk:"Відкривається в новій вкладці. Під час першого запуску гра попросить образ диска. Нічого нікуди не завантажується.",cs:"Otevře se v nové kartě. Při prvním spuštění si hra řekne o obraz disku. Nic se nikam nenahrává.",sk:"Otvorí sa na novej karte. Pri prvom spustení si hra vypýta obraz disku. Nič sa nikam nenahráva.",hu:"Új lapon nyílik meg. Az első indításkor a játék kéri a lemezképet. Semmi nem kerül feltöltésre.",el:"Ανοίγει σε νέα καρτέλα. Την πρώτη φορά ζητά την εικόνα δίσκου σου. Τίποτα δεν ανεβαίνει.",th:"เปิดในแท็บใหม่ ครั้งแรกเกมจะขอไฟล์อิมเมจแผ่นของคุณ ไม่มีการอัปโหลดใด ๆ",ja:"新しいタブで開きます。初回はディスクイメージを選びます。アップロードは一切ありません。",ko:"새 탭에서 열립니다. 처음 실행할 때 디스크 이미지를 요청합니다. 아무것도 업로드되지 않습니다.","zh-Hant":"會在新分頁開啟。第一次執行時會要求你的光碟映像檔，不會上傳任何東西。"},
+    "tips.title":{fr:"Bon à savoir",de:"Gut zu wissen",it:"Buono a sapersi",es:"Conviene saber","pt-BR":"Bom saber",nl:"Goed om te weten",sv:"Bra att veta",da:"Godt at vide",pl:"Warto wiedzieć",tr:"Bilmekte fayda var",ru:"Полезно знать",uk:"Корисно знати",cs:"Dobré vědět",sk:"Dobré vedieť",hu:"Jó tudni",el:"Καλό να ξέρεις",th:"ควรรู้",ja:"知っておくと便利",ko:"알아두면 좋아요","zh-Hant":"小提醒"}
+  };
+  for(var vk in V3){ for(var vl in V3[vk]){ if(DICT[vl]) DICT[vl][vk]=V3[vk][vl]; } }
   var sel=document.getElementById('lang-pick');
   var nodes=[].slice.call(document.querySelectorAll('[data-i18n]'));
   var orig=nodes.map(function(el){return el.innerHTML;});
@@ -1175,6 +1359,9 @@
   if (p) p.textContent = (info.done||0) + ' / ' + (info.total||d.length) + '  ·  ' + (info.pct||0) + '%';
   var f = document.getElementById('rm-fill');
   if (f) requestAnimationFrame(function(){ requestAnimationFrame(function(){ f.style.width = (info.pct||0) + '%'; }); });
+  var tb = document.getElementById('tb-launch');
+  if (tb) { tb.textContent = (info.pct||0) >= 100 ? 'Live' : (info.pct||0) + '% to launch';
+    tb.onclick = function (e) { e.preventDefault(); if (window.goto) goto('play'); var r = document.getElementById('road'); if (r) { r.open = true; r.scrollIntoView({ block: 'start', behavior: 'smooth' }); } }; }
 })();
 </script>
 </body>
