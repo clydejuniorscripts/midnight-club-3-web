@@ -1381,6 +1381,31 @@
     "tips.title":{fr:"Bon à savoir",de:"Gut zu wissen",it:"Buono a sapersi",es:"Conviene saber","pt-BR":"Bom saber",nl:"Goed om te weten",sv:"Bra att veta",da:"Godt at vide",pl:"Warto wiedzieć",tr:"Bilmekte fayda var",ru:"Полезно знать",uk:"Корисно знати",cs:"Dobré vědět",sk:"Dobré vedieť",hu:"Jó tudni",el:"Καλό να ξέρεις",th:"ควรรู้",ja:"知っておくと便利",ko:"알아두면 좋아요","zh-Hant":"小提醒"}
   };
   for(var vk in V3){ for(var vl in V3[vk]){ if(DICT[vl]) DICT[vl][vk]=V3[vk][vl]; } }
+  // Play Online driver card: [drv.name, drv.flag, drv.crew, drv.optional, drv.car, drv.car.keep, drv.noflag, drv.note, drv.ph.name, drv.ph.crew]
+  var DRVK=["drv.name", "drv.flag", "drv.crew", "drv.optional", "drv.car", "drv.car.keep", "drv.noflag", "drv.note", "drv.ph.name", "drv.ph.crew"];
+  var DRVT={
+    "fr":["Pseudo", "Drapeau", "Crew", "facultatif", "Véhicule", "La dernière voiture conduite", "Pas de drapeau", "Jusqu'à 10 lettres, chiffres, espaces ou _. Toute la ville voit ton pseudo, ton drapeau et ton crew au-dessus de ta voiture. Si ton profil n'a pas encore ce véhicule, tu conduis celui qu'il a.", "Ton pseudo", "Nom du crew"],
+    "de":["Benutzername", "Flagge", "Crew", "optional", "Fahrzeug", "Dein zuletzt gefahrenes Auto", "Keine Flagge", "Bis zu 10 Buchstaben, Ziffern, Leerzeichen oder _. Alle in der Stadt sehen Name, Flagge und Crew über deinem Auto. Hat dein Profil das Fahrzeug noch nicht, fährst du das, das es hat.", "Dein Name", "Crew-Name"],
+    "it":["Nome utente", "Bandiera", "Crew", "facoltativo", "Veicolo", "L'ultima auto guidata", "Nessuna bandiera", "Fino a 10 lettere, numeri, spazi o _. Tutta la città vede nome, bandiera e crew sopra la tua auto. Se il tuo profilo non ha ancora il veicolo, guidi quello che ha.", "Il tuo nome", "Nome crew"],
+    "es":["Usuario", "Bandera", "Crew", "opcional", "Vehículo", "El último coche que condujiste", "Sin bandera", "Hasta 10 letras, números, espacios o _. Toda la ciudad ve tu nombre, bandera y crew sobre tu coche. Si tu perfil aún no tiene el vehículo, conduces el que tenga.", "Tu nombre", "Nombre de crew"],
+    "pt-BR":["Usuário", "Bandeira", "Crew", "opcional", "Veículo", "O último carro que você dirigiu", "Sem bandeira", "Até 10 letras, números, espaços ou _. A cidade toda vê seu nome, bandeira e crew sobre o seu carro. Se seu perfil ainda não tem o veículo, você dirige o que ele tem.", "Seu nome", "Nome da crew"],
+    "nl":["Gebruikersnaam", "Vlag", "Crew", "optioneel", "Voertuig", "De auto waar je het laatst in reed", "Geen vlag", "Tot 10 letters, cijfers, spaties of _. Iedereen in de stad ziet je naam, vlag en crew boven je auto. Heeft je profiel het voertuig nog niet, dan rijd je in het voertuig dat het wel heeft.", "Je naam", "Crewnaam"],
+    "sv":["Användarnamn", "Flagga", "Gäng", "valfritt", "Fordon", "Bilen du körde senast", "Ingen flagga", "Upp till 10 bokstäver, siffror, mellanslag eller _. Alla i staden ser ditt namn, din flagga och ditt gäng ovanför bilen. Har din profil inte fordonet än kör du det den har.", "Ditt namn", "Gängnamn"],
+    "da":["Brugernavn", "Flag", "Crew", "valgfrit", "Køretøj", "Den bil, du sidst kørte", "Intet flag", "Op til 10 bogstaver, tal, mellemrum eller _. Alle i byen ser dit navn, flag og crew over din bil. Har din profil ikke køretøjet endnu, kører du det, den har.", "Dit navn", "Crewnavn"],
+    "pl":["Nazwa", "Flaga", "Ekipa", "opcjonalnie", "Pojazd", "Ostatnio prowadzone auto", "Bez flagi", "Do 10 liter, cyfr, spacji lub _. Całe miasto widzi nad twoim autem nazwę, flagę i ekipę. Jeśli twój profil nie ma jeszcze tego pojazdu, jedziesz tym, który ma.", "Twoja nazwa", "Nazwa ekipy"],
+    "tr":["Kullanıcı adı", "Bayrak", "Ekip", "isteğe bağlı", "Araç", "En son kullandığın araba", "Bayrak yok", "En fazla 10 harf, rakam, boşluk veya _. Şehirdeki herkes adını, bayrağını ve ekibini arabanın üstünde görür. Profilinde o araç henüz yoksa sahip olduğun araçla sürersin.", "Adın", "Ekip adı"],
+    "ru":["Ник", "Флаг", "Команда", "необязательно", "Машина", "Последняя машина", "Без флага", "До 10 букв, цифр, пробелов или _. Весь город видит ваш ник, флаг и команду над машиной. Если этой машины ещё нет в профиле, вы поедете на той, что есть.", "Ваш ник", "Название команды"],
+    "uk":["Нік", "Прапор", "Команда", "необов'язково", "Авто", "Останнє авто", "Без прапора", "До 10 літер, цифр, пробілів або _. Усе місто бачить ваш нік, прапор і команду над авто. Якщо цього авто ще немає в профілі, ви поїдете на тому, що є.", "Ваш нік", "Назва команди"],
+    "cs":["Přezdívka", "Vlajka", "Parta", "nepovinné", "Vozidlo", "Auto, kterým jsi jel naposled", "Bez vlajky", "Až 10 písmen, číslic, mezer nebo _. Celé město vidí nad tvým autem jméno, vlajku a partu. Pokud profil vozidlo ještě nemá, pojedeš tím, které má.", "Tvoje jméno", "Název party"],
+    "sk":["Prezývka", "Vlajka", "Partia", "nepovinné", "Vozidlo", "Auto, ktorým si išiel naposledy", "Bez vlajky", "Až 10 písmen, číslic, medzier alebo _. Celé mesto vidí nad tvojím autom meno, vlajku a partiu. Ak profil vozidlo ešte nemá, pôjdeš tým, ktoré má.", "Tvoje meno", "Názov partie"],
+    "hu":["Felhasználónév", "Zászló", "Csapat", "nem kötelező", "Jármű", "Az utoljára vezetett autó", "Nincs zászló", "Legfeljebb 10 betű, szám, szóköz vagy _. Az egész város látja a neved, zászlód és csapatod az autód fölött. Ha a profilodban még nincs meg a jármű, azzal mész, ami van.", "A neved", "Csapatnév"],
+    "el":["Όνομα χρήστη", "Σημαία", "Crew", "προαιρετικό", "Όχημα", "Το αυτοκίνητο που οδήγησες τελευταίο", "Χωρίς σημαία", "Έως 10 γράμματα, αριθμοί, κενά ή _. Όλη η πόλη βλέπει το όνομα, τη σημαία και το crew σου πάνω από το αυτοκίνητο. Αν το προφίλ σου δεν έχει ακόμα το όχημα, οδηγείς αυτό που έχει.", "Το όνομά σου", "Όνομα crew"],
+    "th":["ชื่อผู้ใช้", "ธง", "ทีม", "ไม่บังคับ", "รถ", "รถคันล่าสุดที่ขับ", "ไม่มีธง", "ได้สูงสุด 10 ตัวอักษร ตัวเลข ช่องว่าง หรือ _ ทุกคนในเมืองจะเห็นชื่อ ธง และทีมของคุณเหนือรถ ถ้าโปรไฟล์ยังไม่มีรถคันนั้น คุณจะขับคันที่มีอยู่", "ชื่อของคุณ", "ชื่อทีม"],
+    "ja":["ユーザー名", "国旗", "クルー", "任意", "車両", "前回乗った車", "国旗なし", "英数字・スペース・_ で最大 10 文字。街の全員があなたの車の上に名前・国旗・クルーを見られます。プロフィールにまだその車がなければ、持っている車で走ります。", "あなたの名前", "クルー名"],
+    "ko":["사용자 이름", "국기", "크루", "선택", "차량", "마지막으로 탄 차", "국기 없음", "영문, 숫자, 공백, _ 최대 10자. 도시의 모두가 차 위에서 이름, 국기, 크루를 봅니다. 프로필에 아직 그 차량이 없으면 가진 차로 달립니다.", "내 이름", "크루 이름"],
+    "zh-Hant":["使用者名稱", "國旗", "車隊", "選填", "車輛", "上次開的車", "不顯示國旗", "最多 10 個英數字、空格或 _。全城的人都會在你的車上方看到名稱、國旗與車隊。如果你的存檔還沒有該車輛，就開你現有的車。", "你的名稱", "車隊名稱"]
+  };
+  for(var dl in DRVT){ if(DICT[dl]) DRVT[dl].forEach(function(v,i){ DICT[dl][DRVK[i]]=v; }); }
   // [code, native name, flag country]
   var LANGS=[["en","English","us"],["fr","Français","fr"],["de","Deutsch","de"],["it","Italiano","it"],["es","Español","es"],["pt-BR","Português (Brasil)","br"],["nl","Nederlands","nl"],["sv","Svenska","se"],["da","Dansk","dk"],["pl","Polski","pl"],["tr","Türkçe","tr"],["ru","Русский","ru"],["uk","Українська","ua"],["cs","Čeština","cz"],["sk","Slovenčina","sk"],["hu","Magyar","hu"],["el","Ελληνικά","gr"],["th","ไทย","th"],["ja","日本語","jp"],["ko","한국어","kr"],["zh-Hant","繁體中文","tw"]];
   // visitor country (ISO 3166) -> site language; countries not listed keep the browser's language
@@ -1399,6 +1424,15 @@
     var d=DICT[lang];
     nodes.forEach(function(el,i){ var k=el.getAttribute('data-i18n'); var t=(d&&d[k])||orig[i]; if(el.innerHTML!==t) el.innerHTML=t; });
     document.documentElement.lang=lang; current=lang;
+    // placeholders, and country names in the flag list, follow the site language too
+    [['drv-name','drv.ph.name'],['drv-crew','drv.ph.crew']].forEach(function(p){ var el=document.getElementById(p[0]); if(!el) return;
+      if(el.dataset.ph0==null) el.dataset.ph0=el.placeholder; el.placeholder=(d&&d[p[1]])||el.dataset.ph0; });
+    var fsel=document.getElementById('drv-flag');
+    if(fsel&&window.Intl&&Intl.DisplayNames){ try{ var dn=new Intl.DisplayNames([lang,'en'],{type:'region'}), keep=fsel.value;
+      var opts=[].slice.call(fsel.options).filter(function(o){ return o.value; });
+      opts.forEach(function(o){ var cc=o.value.toUpperCase(), n=''; try{ n=dn.of(cc); }catch(e){} o.textContent=(n&&n!==cc)?n:cc; });
+      opts.sort(function(a,b){ return a.textContent.localeCompare(b.textContent,lang); }).forEach(function(o){ fsel.appendChild(o); });
+      fsel.value=keep; }catch(e){} }
     if(save){ try{localStorage.setItem('mc3.lang.pick',lang);}catch(e){} }   // only a choice the visitor made is remembered
     var L=LANGS.filter(function(x){return x[0]===lang;})[0]||LANGS[0];
     if(bflag) bflag.src=FLAG(L[2]);
