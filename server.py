@@ -62,11 +62,23 @@ async def index(request):
 async def skyline(request):
     return web.FileResponse(SKYLINE, headers={"Cache-Control": "public, max-age=86400"})
 
+# Country flags for the Play Online driver card: the same 40 px flagpedia.net PNGs the game
+# shows over players' cars (mc3-web-port web/flags), served from here because the game host
+# marks its copies Cross-Origin-Resource-Policy: same-origin (its page is cross-origin isolated).
+FLAGS = os.path.join(HERE, "assets", "flags")
+
+async def flag(request):
+    p = os.path.join(FLAGS, request.match_info["cc"] + ".png")
+    if not os.path.isfile(p):
+        raise web.HTTPNotFound()
+    return web.FileResponse(p, headers={"Cache-Control": "public, max-age=604800"})
+
 def main():
     app = web.Application(middlewares=[security])
     app.router.add_get("/", index)
     if os.path.exists(SKYLINE):
         app.router.add_get("/skyline.jpg", skyline)
+    app.router.add_get("/flags/{cc:[a-z]{2}}.png", flag)
     print("serving on http://127.0.0.1:8088  (localhost only · open · security headers on)")
     web.run_app(app, host="127.0.0.1", port=8088, print=None)
 

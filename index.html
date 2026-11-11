@@ -155,6 +155,17 @@
   .ohero h3{margin:8px 0 4px;font:400 clamp(18px,2.2vw,26px) var(--disp);text-transform:uppercase;-webkit-text-stroke:.4px currentColor;color:#fff}
   .ohero p{margin:0 0 12px;color:var(--dim);font-size:13.5px;line-height:1.6;max-width:62ch}
   .ohero p b{color:#fff;font-weight:400}
+  .oh-driver{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:2px 0 6px}
+  .odf{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .odf>span{font:400 9.5px var(--disp);text-transform:uppercase;letter-spacing:.08em;color:var(--dim)}
+  .odf small{color:var(--mute);text-transform:none;letter-spacing:0;font:11px var(--body)}
+  .odf .sinput{max-width:none;width:100%;min-width:0}
+  .odf .sinput.err{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+  .odflag{display:flex;align-items:center;gap:8px;min-width:0}
+  .odflag img{flex:none;width:24px;height:16px;object-fit:cover;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+  .odflag select{flex:1}
+  .oh-drvnote{margin:0 0 12px;color:var(--mute);font-size:11.5px}
+  @media(max-width:600px){ .oh-driver{grid-template-columns:1fr} }
   .oh-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
   .oh-actions .btn{font-size:12px;padding:10px 20px}
   .oh-meta{color:var(--dim);font-size:12px}.oh-meta b{color:var(--gold);font-weight:400}
@@ -703,6 +714,15 @@
           <div class="mode-top"><span class="oh-tag" data-i18n="oh.play">Play Online</span><span class="chip" title="The shared server is live; the in-game free-roam drop is still landing">Beta</span></div>
           <h3 data-i18n="oh.title">One city. Everybody in it.</h3>
           <p data-i18n="oh.body">Free roam with every driver on the server. No lobby, no waiting room.</p>
+          <div class="oh-driver" id="ohdriver" role="group" aria-label="Your driver">
+            <label class="odf"><span data-i18n="drv.name">Username</span>
+              <input class="sinput" id="drv-name" maxlength="10" placeholder="Your name" autocomplete="nickname" spellcheck="false" aria-describedby="drv-note"></label>
+            <label class="odf"><span data-i18n="drv.flag">Flag</span>
+              <span class="odflag"><img id="drv-flagimg" alt="" width="24" height="16" hidden><select class="sinput" id="drv-flag"><option value="" data-i18n="drv.noflag">No flag</option></select></span></label>
+            <label class="odf"><span><span data-i18n="drv.crew">Crew</span> <small data-i18n="drv.optional">optional</small></span>
+              <input class="sinput" id="drv-crew" maxlength="10" placeholder="Crew name" autocomplete="off" spellcheck="false"></label>
+          </div>
+          <p class="oh-drvnote" id="drv-note" data-i18n="drv.note">Up to 10 letters, numbers, spaces or _. Everyone in the city sees your name, flag and crew over your car.</p>
           <div class="oh-actions">
             <button class="btn primary big" id="playonlinebtn" data-i18n="oh.play">Play Online</button>
             <button class="btn ghost" data-goto="settings" data-pane="s-online" data-i18n="oh.settings">Online settings</button>
@@ -1014,6 +1034,37 @@
   function flash(msg){ const t=$('toast'); t.textContent=msg; t.hidden=false; clearTimeout(flash.t); flash.t=setTimeout(()=>t.hidden=true,2600); }
   const padConnected=()=>navigator.getGamepads?[...navigator.getGamepads()].some(x=>x):false;
 
+  // ---------- your driver for Play Online: username, country flag, crew ----------
+  // Picked on the Play Online card, remembered here ('mc3.driver') and sent to the game as
+  // ?NAME= ?FLAG= ?CREW= (the game is another origin, so it can't read this site's storage).
+  // Name and crew: up to 10 of A-Z a-z 0-9 _ space (what the game's name tags carry). Flag:
+  // ISO 3166 two letters, or none; the pictures are the game's own (/flags/<cc>.png, server.py).
+  const FLAG_CODES='ad ae af ag ai al am ao aq ar as at au aw ax az ba bb bd be bf bg bh bi bj bl bm bn bo bq br bs bt bv bw by bz ca cc cd cf cg ch ci ck cl cm cn co cr cu cv cw cx cy cz de dj dk dm do dz ec ee eg eh er es et fi fj fk fm fo fr ga gb gd ge gf gg gh gi gl gm gn gp gq gr gs gt gu gw gy hk hm hn hr ht hu id ie il im in io iq ir is it je jm jo jp ke kg kh ki km kn kp kr kw ky kz la lb lc li lk lr ls lt lu lv ly ma mc md me mf mg mh mk ml mm mn mo mp mq mr ms mt mu mv mw mx my mz na nc ne nf ng ni nl no np nr nu nz om pa pe pf pg ph pk pl pm pn pr ps pt pw py qa re ro rs ru rw sa sb sc sd se sg sh si sj sk sl sm sn so sr ss st sv sx sy sz tc td tf tg th tj tk tl tm tn to tr tt tv tw tz ua ug um us uy uz va vc ve vg vi vn vu wf ws xk ye yt za zm zw'.split(' ');
+  const cleanTag=v=>String(v||'').replace(/[^A-Za-z0-9_ ]/g,'').replace(/\s+/g,' ').slice(0,10);
+  const cleanFlag=v=>{ v=String(v||'').toLowerCase(); return FLAG_CODES.includes(v)?v:''; };
+  const DRV=LS.get('mc3.driver',{name:'',flag:'',crew:''});
+  DRV.name=cleanTag(DRV.name).trim(); DRV.flag=cleanFlag(DRV.flag); DRV.crew=cleanTag(DRV.crew).trim();
+  const saveDRV=()=>LS.set('mc3.driver',DRV);
+  (function driverCard(){
+    const nm=$('drv-name'), fl=$('drv-flag'), cr=$('drv-crew'), img=$('drv-flagimg');
+    if(!nm||!fl||!cr) return;
+    let names=null; try{ names=new Intl.DisplayNames([navigator.language||'en','en'],{type:'region'}); }catch(e){}
+    const label=cc=>{ let n=''; try{ n=names?names.of(cc.toUpperCase()):''; }catch(e){} return n&&n!==cc.toUpperCase()?n:cc.toUpperCase(); };
+    FLAG_CODES.map(cc=>[cc,label(cc)]).sort((a,b)=>a[1].localeCompare(b[1])).forEach(([cc,n])=>{
+      const o=document.createElement('option'); o.value=cc; o.textContent=n; fl.appendChild(o); });
+    const showFlag=()=>{ fl.value=DRV.flag; img.hidden=!DRV.flag; if(DRV.flag) img.src='/flags/'+DRV.flag+'.png'; };
+    nm.value=DRV.name; cr.value=DRV.crew; showFlag();
+    // Typing: only the allowed characters stay (the caret keeps its place for normal typing).
+    const live=(el,key)=>{ el.oninput=()=>{ const v=cleanTag(el.value); if(v!==el.value) el.value=v; DRV[key]=v.trim(); el.classList.remove('err'); saveDRV(); };
+      el.onblur=()=>{ el.value=DRV[key]; }; el.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); launch(true); } }; };
+    live(nm,'name'); live(cr,'crew');
+    fl.onchange=()=>{ DRV.flag=cleanFlag(fl.value); DRV.flagSet=true; saveDRV(); showFlag(); };
+    // No flag picked yet: start from the visitor's country (found by the language picker below).
+    if(!DRV.flag&&!DRV.flagSet){ const guess=()=>{ let cc=''; try{ cc=sessionStorage.getItem('mc3.cc')||''; }catch(e){}
+        cc=cleanFlag(cc); if(cc&&!DRV.flagSet&&!DRV.flag){ DRV.flag=cc; saveDRV(); showFlag(); return true; } return false; };
+      if(!guess()) setTimeout(guess,2500); }
+  })();
+
   // ---------- where the game runs ----------
   // The game page (web/serve.py, port 8099) needs SharedArrayBuffer, which browsers allow only on https or localhost,
   // and for now it also serves the game's files itself. So Play works only when this site is opened on this computer;
@@ -1041,8 +1092,11 @@
     // "Play together" bridge; blank room = the shared server (the game already defaults to room "mc3").
     // RECOMP_NET_LINK=1 turns on the title's own System Link network stack (experimental).
     // PLAY_ONLINE=1 asks the build to drop straight into the shared free-roam world on boot.
+    // NAME / FLAG / CREW: the driver picked on the Play Online card (below). The game stores them
+    // and shows them over the car; an empty FLAG or CREW clears what that game tab had before.
     if(online){ const relay=GS.relay||RELAY_DEF; if(relay) p.set('RELAY',relay); if(GS.room) p.set('ROOM',GS.room);
-      if(GS.netlink) p.set('RECOMP_NET_LINK','1'); p.set('PLAY_ONLINE','1'); }
+      if(GS.netlink) p.set('RECOMP_NET_LINK','1'); p.set('PLAY_ONLINE','1');
+      p.set('NAME',DRV.name); p.set('FLAG',DRV.flag); p.set('CREW',DRV.crew); }
     return p.toString(); }
   const gameBase=()=>GAME_ORIGIN;
   function gameURL(online){ const q=gameParams(online); return gameBase()+(q?'?'+q:''); }
@@ -1056,6 +1110,7 @@
   let lastOpen=0;
   function launch(online){
     if(!PLAYABLE){ goto('play'); flash("The browser version isn't public yet."); return; }
+    if(online&&!DRV.name){ goto('play'); const n=$('drv-name'); n.classList.add('err'); n.focus(); flash('Pick a username first — it goes over your car.'); return; }
     if(Date.now()-lastOpen<4000) return; lastOpen=Date.now();
     const url=gameURL(online), w=window.open(url,'_blank');
     const msg=online?(GS.room?('Opening your private room: '+GS.room+'…'):'Dropping you into the shared city…'):'The game opened in a new tab.';
