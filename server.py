@@ -21,7 +21,7 @@ SKYLINE = os.path.join(HERE, "assets", "skyline.jpg")
 
 # Content-Security-Policy — self, plus the exact external origins the page uses:
 #   scripts: inline + qrcodejs on cdnjs · styles: inline + Google Fonts CSS · fonts: gstatic
-#   images: self + data: (favicon/QR) · connect: the relay (prod wss + local dev :8090)
+#   images: self + data: (favicon/QR) + the language-menu flags on cdnjs · connect: the relay (prod wss + local dev :8090)
 # No upgrade-insecure-requests, so the localhost dev relay (http/ws :8090) keeps working.
 CSP = (
     "default-src 'self'; "
@@ -29,7 +29,7 @@ CSP = (
     "form-action 'self'; "
     "frame-ancestors 'none'; "
     "object-src 'none'; "
-    "img-src 'self' data:; "
+    "img-src 'self' data: https://cdnjs.cloudflare.com; "
     "font-src 'self' https://fonts.gstatic.com; "
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
     "script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://static.cloudflareinsights.com; "
