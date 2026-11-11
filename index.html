@@ -1261,10 +1261,11 @@
   // Copy and a QR code. An entry with neither is skipped, so never put in a made-up account.
   // name is shown as-is; note is a key in DT (or omit it). Logo: DLOGO[id], else a heart.
   const DONATE=[
-    {id:'kofi', name:'Ko-fi',           url:'https://ko-fi.com/clydejuniorscripts', note:'note_kofi'},
-    {id:'btc',  name:'Bitcoin (BTC)',   addr:'bc1qdw3ty69te7e043kk6kgjfsth6rrwas9rjcgy08', note:'n_btc'},
-    {id:'eth',  name:'Ethereum & USDC', addr:'0x50476F5e1548870080BC9F45B5A97a9196121Bb9', note:'n_eth'},
-    {id:'sol',  name:'Solana (SOL)',    addr:'CmAfkichgoURu3JtFjxTQE3cwj88UDYxvQQEpzxCP3Mh', note:'n_sol'}
+    {id:'kofi', name:'Ko-fi', url:'https://ko-fi.com/clydejuniorscripts', note:'note_kofi'}
+    // Crypto: waiting for the owner to confirm which coins and wallets. Each one is a line like
+    //   {id:'btc', name:'Bitcoin (BTC)', addr:'<wallet address>', note:'n_btc'},
+    // and it shows with a Copy button, a QR code and the network warning. Ready: ids btc, eth, sol
+    // (logos + translated network notes n_btc / n_eth / n_sol); any other id gets a heart logo.
   ];
   const DLOGO={
     btc:'<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#f7931a"/><text x="16" y="23" font-family="Arial,sans-serif" font-weight="bold" font-size="19" fill="#fff" text-anchor="middle">₿</text></svg>',
