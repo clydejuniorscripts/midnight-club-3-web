@@ -797,6 +797,8 @@
               <input class="sinput" id="drv-crew" maxlength="10" placeholder="Crew name" autocomplete="off" spellcheck="false"></label>
             <label class="odf"><span data-i18n="drv.car">Vehicle</span>
               <select class="sinput" id="drv-car"><option value="" data-i18n="drv.car.keep">The car you last drove</option></select></label>
+            <label class="odf"><span data-i18n="drv.city">City</span>
+              <select class="sinput" id="drv-city"><option value="sd">San Diego</option><option value="atlanta">Atlanta</option><option value="detroit">Detroit</option></select></label>
           </div>
           <p class="oh-drvnote" id="drv-note" data-i18n="drv.note">A username is required to play. Up to 10 letters, numbers, spaces or _. Everyone in the city sees your name, flag and crew over your car. If your profile doesn't have the vehicle yet, you drive the one it has.</p>
           <div class="oh-actions">
@@ -1127,8 +1129,12 @@
   // more as the career unlocks them). A car the player's profile doesn't have: they get its own.
   const CARS_DEFAULT=['Jetta','Monte Carlo','GS430','Golf R32','H1','Eclipse'];
   const cleanCar=v=>String(v||'').replace(/[^A-Za-z0-9 .,'&()\/+-]/g,'').trim().slice(0,40);
-  const DRV=LS.get('mc3.driver',{name:'',flag:'',crew:'',car:''});
-  DRV.name=cleanTag(DRV.name).trim(); DRV.flag=cleanFlag(DRV.flag); DRV.crew=cleanTag(DRV.crew).trim(); DRV.car=cleanCar(DRV.car);
+  // the three cities (owner, 2026-11-12: "let them pick from the 3 maps"); the game loads the one
+  // asked for whatever the profile has unlocked (?CITY=, or "city" in the preloaded game's go message)
+  const CITY_IDS=['sd','atlanta','detroit'];
+  const cleanCity=v=>CITY_IDS.includes(String(v||''))?String(v):'sd';
+  const DRV=LS.get('mc3.driver',{name:'',flag:'',crew:'',car:'',city:'sd'});
+  DRV.name=cleanTag(DRV.name).trim(); DRV.flag=cleanFlag(DRV.flag); DRV.crew=cleanTag(DRV.crew).trim(); DRV.car=cleanCar(DRV.car); DRV.city=cleanCity(DRV.city);
   const saveDRV=()=>LS.set('mc3.driver',DRV);
   (function driverCard(){
     const nm=$('drv-name'), fl=$('drv-flag'), cr=$('drv-crew'), img=$('drv-flagimg');
@@ -1155,6 +1161,7 @@
       setTimeout(()=>fetch(GAME_ORIGIN+'cars',{cache:'no-store'}).then(r=>r.ok?r.json():null)   // (GAME_ORIGIN is set further down)
         .then(d=>{ if(d&&Array.isArray(d.cars)&&d.cars.length) fill(d.cars); }).catch(()=>{}),0); }
     fl.onchange=()=>{ DRV.flag=cleanFlag(fl.value); DRV.flagSet=true; saveDRV(); showFlag(); };
+    const cy=$('drv-city'); if(cy){ cy.value=DRV.city; cy.onchange=()=>{ DRV.city=cleanCity(cy.value); saveDRV(); }; }
     // No flag picked yet: start from the visitor's country (found by the language picker below).
     if(!DRV.flag&&!DRV.flagSet){ const guess=()=>{ let cc=''; try{ cc=sessionStorage.getItem('mc3.cc')||''; }catch(e){}
         cc=cleanFlag(cc); if(cc&&!DRV.flagSet&&!DRV.flag){ DRV.flag=cc; saveDRV(); showFlag(); return true; } return false; };
@@ -1192,7 +1199,7 @@
     // and shows them over the car; an empty FLAG or CREW clears what that game tab had before.
     if(online){ const relay=GS.relay||RELAY_DEF; if(relay) p.set('RELAY',relay); if(GS.room) p.set('ROOM',GS.room);
       if(GS.netlink) p.set('RECOMP_NET_LINK','1'); p.set('PLAY_ONLINE','1');
-      p.set('NAME',DRV.name); p.set('FLAG',DRV.flag); p.set('CREW',DRV.crew); if(DRV.car) p.set('CAR',DRV.car); }
+      p.set('NAME',DRV.name); p.set('FLAG',DRV.flag); p.set('CREW',DRV.crew); if(DRV.car) p.set('CAR',DRV.car); p.set('CITY',DRV.city); }
     return p.toString(); }
   const gameBase=()=>GAME_ORIGIN;
   function gameURL(online){ const q=gameParams(online); return gameBase()+(q?'?'+q:''); }
@@ -1589,6 +1596,8 @@
     "zh-Hant":["使用者名稱", "國旗", "車隊", "選填", "車輛", "上次開的車", "不顯示國旗", "最多 10 個英數字、空格或 _。全城的人都會在你的車上方看到名稱、國旗與車隊。如果你的存檔還沒有該車輛，就開你現有的車。", "你的名稱", "車隊名稱"]
   };
   for(var dl in DRVT){ if(DICT[dl]) DRVT[dl].forEach(function(v,i){ DICT[dl][DRVK[i]]=v; }); }
+  var DRVCITY={fr:"Ville",de:"Stadt",it:"Città",es:"Ciudad","pt-BR":"Cidade",nl:"Stad",sv:"Stad",da:"By",pl:"Miasto",tr:"Şehir",ru:"Город",uk:"Місто",cs:"Město",sk:"Mesto",hu:"Város",el:"Πόλη",th:"เมือง",ja:"都市",ko:"도시","zh-Hant":"城市"};
+  for(var cl in DRVCITY){ if(DICT[cl]) DICT[cl]["drv.city"]=DRVCITY[cl]; }
   // top bar: playing-now counter and What's new
   var TBK={
     "now.label":{"fr": "en jeu", "de": "gerade im Spiel", "it": "in gioco ora", "es": "jugando ahora", "pt-BR": "jogando agora", "nl": "nu aan het spelen", "sv": "spelar nu", "da": "spiller nu", "pl": "teraz w grze", "tr": "şu an oynuyor", "ru": "сейчас в игре", "uk": "зараз у грі", "cs": "teď ve hře", "sk": "teraz v hre", "hu": "most játszik", "el": "παίζουν τώρα", "th": "กำลังเล่นอยู่", "ja": "人がプレイ中", "ko": "명 플레이 중", "zh-Hant": "人正在遊玩"},
