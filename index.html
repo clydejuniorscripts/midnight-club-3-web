@@ -1249,7 +1249,10 @@
   // ---------- keyboard: drives this menu (the game reads the keyboard itself, in its own tab) ----------
   const keys={};
   addEventListener('keydown',e=>{
-    if(capturing){ e.preventDefault(); e.stopImmediatePropagation(); const a=capturing; capturing=null; if(e.code!=='Escape') setKey(a,e.code); drawKeys(); return; }
+    if(capturing){ e.preventDefault(); e.stopImmediatePropagation();
+      // keys online play keeps for itself (chat, map, push to talk, quick chat, problem report): the game would never get them
+      if(/^(KeyT|KeyM|KeyN|F9|Tab|Digit[1-8]|Numpad[1-8])$/.test(e.code)){ flash(keyName(e.code)+' is used by online play (chat, map, voice, quick chat or F9). Pick another key.'); return; }
+      const a=capturing; capturing=null; if(e.code!=='Escape') setKey(a,e.code); drawKeys(); return; }
     keys[e.code]=true;   // for the How to Play test
     const t=e.target, typing=t&&/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName);
     if(level==='menu'&&!(t&&t.closest&&t.closest('.sitebar,.promptbar'))){   // menu keys never hijack the top bar or footer
