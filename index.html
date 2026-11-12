@@ -463,6 +463,10 @@
   .oh-actions .btn.big{font-size:13px;padding:14px 28px}
   .oh-meta{color:var(--mute);font-size:12.5px}.oh-meta b{color:var(--gold);font-weight:400}
   .mode .oh-meta{display:block;margin-top:10px}
+  .warm{margin-top:10px;font-size:12.5px;color:var(--dim)}
+  .warm-bar{height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:5px;max-width:320px}
+  .warm-bar i{display:block;height:100%;width:0;background:var(--green);transition:width .4s}
+  .warm.done .warm-bar{display:none}.warm.done{color:var(--green)}
   .oh-meta:empty{display:none}
   .oh-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;width:100%;margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12)}
   .ost,.ost.live-roam,.ost.live-race{flex:none;min-width:0;background:none;border:0;border-radius:0;padding:0 12px 0 0}
@@ -800,6 +804,7 @@
             <button class="btn ghost" data-goto="settings" data-pane="s-online" data-i18n="oh.settings">Online settings</button>
           </div>
           <span class="oh-meta" id="oh-meta"></span>
+          <div class="warm" id="warm" hidden><div class="warm-bar"><i id="warm-fill"></i></div><span id="warm-tx"></span></div>
           <div class="oh-stats" id="oh-stats" hidden>
             <div class="ost"><b id="st-total">0</b><span><span class="dot"></span><span data-i18n="st.online">drivers online</span></span></div>
             <div class="ost live-roam"><b id="st-roam">0</b><span data-i18n="st.roam">in free roam</span></div>
@@ -1217,6 +1222,51 @@
     ['playonlinebtn','gs-online-play','soloplaybtn'].forEach(id=>{ const b=$(id); if(!b) return; b.classList.toggle('needname',!ok);
       b.setAttribute('aria-disabled',ok?'false':'true'); b.title=ok?'':'Type a username first'; }); }
   gateButtons(); $('drv-name').addEventListener('input',gateButtons);
+
+  // ---------- get the game ready while the player is still here ----------
+  // Once a driver has a username (so they mean to play), download what the game tab will ask for
+  // first -- its script, the engine and the disc pieces read on the way to the menu and into
+  // Play Online (the game host's /engine.json, /boot-profile.json, /online-profile.json) -- into the
+  // browser's cache. The game host (game.dubedition.xyz) is the same site as this one, so its tab
+  // reads the very same cache entries: the 85 MB first-visit download happens here, not behind the
+  // loading screen. The host lets this site fetch those files (CORP same-site, serve.py); a no-cors
+  // fetch can't read them, it only has to land them in the cache (checked: the game tab then gets
+  // every one with no network transfer). Not on phones, or with the browser's data saver on.
+  let warmed=false;
+  async function warmGame(){
+    if(warmed||!PLAYABLE||!nameOK()) return;
+    if((navigator.connection&&navigator.connection.saveData)||matchMedia('(hover:none) and (pointer:coarse)').matches) return;
+    warmed=true;
+    const G=GAME_ORIGIN, box=$('warm'), fill=$('warm-fill'), tx=$('warm-tx');
+    const getJ=async u=>{ try{ const r=await fetch(G+u,{cache:'no-store'}); return r.ok?await r.json():null; }catch(e){ return null; } };
+    const [ej,bp,op]=await Promise.all([getJ('engine.json'),getJ('boot-profile.json'),getJ('online-profile.json')]);
+    if(!ej||!bp||!bp.v) return;
+    const piece=([f,i])=>G.replace(/\/$/,'')+'/gc/'+bp.v+'/'+i+'/'+new URL('/game/'+f,G).pathname.replace(/^\/game\//,'')+'.bin';
+    const seen=new Set(), items=[];   // [url, weight in bytes for the bar]
+    const add=(u,w)=>{ if(u&&!seen.has(u)){ seen.add(u); items.push([u,w]); } };
+    if(ej.js) add(G.replace(/\/$/,'')+ej.js,600e3);
+    if(ej.wasm) add(G.replace(/\/$/,'')+ej.wasm,12e6);   // ~12 MB compressed on the wire
+    (bp.chunks||[]).forEach(c=>add(piece(c),bp.cs||65536));
+    if(op&&op.v===bp.v) (op.chunks||[]).forEach(c=>add(piece(c),bp.cs||65536));
+    const total=items.reduce((s,x)=>s+x[1],0); let done=0, ok=0, k=0;
+    box.hidden=false;
+    const show=()=>{ const pc=Math.min(100,Math.round(done/total*100)); fill.style.width=pc+'%'; tx.textContent='Getting the game ready: '+pc+'% ('+Math.round(done/1e6)+' of '+Math.round(total/1e6)+' MB)'; };
+    show();
+    const one=async()=>{ while(k<items.length){ const [u,w]=items[k++];
+      try{ const r=await fetch(u,{mode:'no-cors',credentials:'include'}); await r.blob(); ok++; }catch(e){}
+      done+=w; show(); } };
+    await Promise.all(Array.from({length:6},one));
+    if(ok<items.length/2){ box.hidden=true; return; }   // the host refused them (an old game server): say nothing
+    // A second pass: on a first visit (Cloudflare cold) Brave kept only part of what the first pass
+    // fetched (2026-11-12: the first ~460 of 1,300 pieces missing in the game tab, all there after a
+    // second pass). Pieces already in the cache come back at once, so this costs next to nothing.
+    tx.textContent='Getting the game ready: checking…'; k=0; done=0;
+    const again=async()=>{ while(k<items.length){ const [u]=items[k++]; try{ const r=await fetch(u,{mode:'no-cors',credentials:'include'}); await r.blob(); }catch(e){} } };
+    await Promise.all(Array.from({length:6},again));
+    box.classList.add('done'); tx.textContent='✓ Game downloaded: it will start faster.';
+  }
+  $('drv-name').addEventListener('input',()=>{ if(nameOK()) setTimeout(warmGame,800); });
+  if(nameOK()) setTimeout(warmGame,1500);
   $('soloplaybtn').onclick=go;
   $('playonlinebtn').onclick=goOnline; $('gs-online-play').onclick=goOnline;
 
