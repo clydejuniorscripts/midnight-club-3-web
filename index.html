@@ -829,11 +829,11 @@
           </div>
         </div>
       </div>
-      <p class="launchnote"><span data-i18n="play.note">Opens in a new tab. The first run asks for your disc image. Nothing is uploaded.</span><span id="gamelink"></span></p>
+      <p class="launchnote"><span data-i18n="play.note">Starts right here in this tab. Press Back to return to this page.</span><span id="gamelink"></span></p>
       <details class="box tips">
         <summary><h4 data-i18n="tips.title">Good to know</h4></summary>
         <div class="dbody"><ul>
-          <li><b>Won't start?</b> Close the game's tab and press Play again. The game reserves about 4 GB, and a fresh tab clears it.</li>
+          <li><b>Won't start?</b> Press Back, then Play again. If it still won't start, close the tab and open the site in a new one: the game reserves about 4 GB.</li>
           <li><b>Keep the game's tab in front.</b> It pauses while its tab is hidden.</li>
           <li><b>A graphics card from the last few years</b> gets you the best frame rate.</li>
           <li>Check your <button class="lnk" data-goto="howto">controls</button> and <button class="lnk" data-goto="settings" data-pane="s-game">picture and sound</button> before you start.</li>
@@ -947,7 +947,7 @@
         <p class="fine" id="kbnote" hidden>You've changed some keys in Settings › Controls. The table shows your keys; the picture shows the defaults.</p>
         <div class="tryit" id="tryit"><b>Try it:</b> press any key or controller button and its number lights up green. Nothing is sent to the game from this screen.</div>
       </div>
-      <p class="fine">The game runs in its own tab. Switch back to this one any time; the game pauses while its tab is hidden.</p>
+      <p class="fine">The game starts in this tab. Keep it in front while you play: browsers slow down a hidden tab.</p>
     </section>
 
     <!-- SETTINGS -->
@@ -1208,9 +1208,12 @@
     if(!PLAYABLE){ goto('play'); flash("The browser version isn't public yet."); return; }
     if(!nameOK()){ goto('play'); askName(true); return; }
     if(Date.now()-lastOpen<4000) return; lastOpen=Date.now();
-    const url=gameURL(online), w=window.open(url,'_blank');
-    const msg=online?(GS.room?('Opening your private room: '+GS.room+'…'):'Dropping you into the shared city…'):'The game opened in a new tab.';
-    if(w) flash(msg); else location.href=url;   // pop-up blocked (e.g. Start on a controller): go there in this tab
+    // The game opens in THIS tab (owner, 2026-11-12: no switching tabs). The game page sends
+    // Cross-Origin-Opener-Policy, so the browser gives it a fresh process anyway, which is what the
+    // old new-tab-every-time was for ("cannot grow the memory"). Back returns to the site.
+    const url=gameURL(online);
+    flash(online?(GS.room?('Opening your private room: '+GS.room+'…'):'Dropping you into the shared city…'):'Starting the game…');
+    location.href=url;
   }
   const go=()=>launch(false), goOnline=()=>launch(true);
   // A username (2+ characters) is needed before the game opens, solo or online.
