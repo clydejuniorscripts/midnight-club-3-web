@@ -29,3 +29,8 @@ Thumbs.db
 
 # --- Local page backups made while editing ---
 .backups/
+
+# --- Team-up vote data (server.py /api/vote): votes and the IP-hash salt stay on the host ---
+votes.json
+votes.json.tmp
+vote-salt.txt
