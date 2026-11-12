@@ -1218,6 +1218,8 @@
     // The game opens in THIS tab (owner, 2026-11-12: no switching tabs). The game page sends
     // Cross-Origin-Opener-Policy, so the browser gives it a fresh process anyway, which is what the
     // old new-tab-every-time was for ("cannot grow the memory"). Back returns to the site.
+    if(online&&preloaded()){ showPreloaded(); return; }
+    if(gameFrame){ gameFrame.remove(); gameFrame=null; }   // Play solo: the preloaded online game isn't wanted
     const url=gameURL(online);
     flash(online?(GS.room?('Opening your private room: '+GS.room+'…'):'Dropping you into the shared city…'):'Starting the game…');
     location.href=url;
@@ -1275,8 +1277,47 @@
     await Promise.all(Array.from({length:6},again));
     box.classList.add('done'); tx.textContent='✓ Game downloaded: it will start faster.';
   }
-  $('drv-name').addEventListener('input',()=>{ if(nameOK()) setTimeout(warmGame,800); });
-  if(nameOK()) setTimeout(warmGame,1500);
+  // ---------- start the game behind the page (owner, 2026-11-12: "load San Diego instantly") ----------
+  // Once the player has a username, the game page itself starts in a frame BEHIND this page
+  // (?PRELOAD=1): its own start -- legal screen, title, profile, main menu, 20-40 s -- runs while
+  // they are still here, silent, and it waits at the main menu. Play Online then sends it the
+  // driver ("go") and brings the frame to the front: straight on to Arcade and San Diego. It needs
+  // this page to be cross-origin isolated (server.py: COOP + COEP credentialless) -- Chrome, Edge,
+  // Brave, Firefox; elsewhere (Safari) Play Online opens the game as before, after warmGame.
+  // Full size and painted (behind .bg): a hidden or tiny frame is slowed right down by the browser.
+  let gameFrame=null, gameState='', preTimer=0;
+  const canPreload=()=>PLAYABLE&&window.crossOriginIsolated===true&&!(navigator.connection&&navigator.connection.saveData)
+                    &&!matchMedia('(hover:none) and (pointer:coarse)').matches;
+  const preloaded=()=>!!gameFrame;
+  function preloadGame(){
+    if(gameFrame||!nameOK()||!canPreload()) return;
+    gameFrame=document.createElement('iframe');
+    gameFrame.id='gameframe'; gameFrame.title='Midnight Club 3';
+    gameFrame.allow='cross-origin-isolated; autoplay; fullscreen; gamepad; microphone';
+    gameFrame.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;border:0;z-index:-1;background:#000';
+    gameFrame.src=gameURL(true)+'&PRELOAD=1';
+    document.body.appendChild(gameFrame);
+    const box=$('warm'), tx=$('warm-tx'); if(box){ box.hidden=false; box.classList.remove('done'); tx.textContent='Getting the game ready…'; }
+  }
+  addEventListener('message',e=>{
+    if(!gameFrame||e.source!==gameFrame.contentWindow||!e.data||e.data.mc3!=='state') return;
+    gameState=e.data.phase||'';
+    const box=$('warm'), tx=$('warm-tx'); if(!box) return;
+    if(gameState==='ready'){ box.hidden=false; box.classList.add('done'); tx.textContent='✓ Game ready: Play Online starts right away.'; }
+  });
+  function showPreloaded(){
+    const f=gameFrame;
+    try{ f.contentWindow.postMessage({mc3:'go',name:DRV.name,flag:DRV.flag,crew:DRV.crew,car:DRV.car||'',city:DRV.city},new URL(GAME_ORIGIN).origin); }catch(e){}
+    f.style.zIndex='2147483647'; document.documentElement.style.overflow='hidden'; window.mc3gameShown=true;
+    try{ f.focus(); f.contentWindow.focus(); }catch(e){}
+    try{ history.pushState({game:1},'','#game'); }catch(e){}
+    flash(GS.room?('Opening your private room: '+GS.room+'…'):'Dropping you into the shared city…');
+  }
+  // Back from the game: back to a fresh site (the frame and its 4 GB go with the reload)
+  addEventListener('popstate',()=>{ if(window.mc3gameShown){ try{ history.replaceState(null,'',location.pathname+'#play'); }catch(e){} location.reload(); } });
+  const startEarly=()=>{ if(canPreload()) preloadGame(); else warmGame(); };
+  $('drv-name').addEventListener('input',()=>{ clearTimeout(preTimer); if(nameOK()) preTimer=setTimeout(startEarly,1500); });
+  if(nameOK()) setTimeout(startEarly,1500);
   $('soloplaybtn').onclick=go;
   $('playonlinebtn').onclick=goOnline; $('gs-online-play').onclick=goOnline;
 
@@ -1333,7 +1374,7 @@
   function padPress(){ if(level==='menu'){ activate(menuIndex); return; } const el=document.activeElement; if(el&&el!==document.body) el.click(); }
   function subTab(dir){ const bar=pnOf(menuIndex).querySelector('.tabs,.devtiles'); if(!bar) return; const ts=[...bar.querySelectorAll('button')]; const i=ts.findIndex(t=>t.classList.contains('on')); ts[(i+dir+ts.length)%ts.length].click(); }
   (function padLoop(){ const g=(navigator.getGamepads?[...navigator.getGamepads()]:[]).find(x=>x);
-    if(g&&!capturing&&document.hasFocus()){ const b=i=>!!(g.buttons[i]&&g.buttons[i].pressed), y=g.axes[1]||0;
+    if(g&&!capturing&&document.hasFocus()&&!(window.mc3gameShown)){   // (not while the preloaded game is in front) const b=i=>!!(g.buttons[i]&&g.buttons[i].pressed), y=g.axes[1]||0;
       const now={up:b(12)||y<-.6,down:b(13)||y>.6,a:b(0),b:b(1),lb:b(4),rb:b(5),start:b(9)}, e=k=>now[k]&&!prevPad[k];
       if(e('up')) padMove(-1); if(e('down')) padMove(1); if(e('a')) padPress(); if(e('b')) back(); if(e('lb')) subTab(-1); if(e('rb')) subTab(1); if(e('start')) { goto('play'); askName(false); }
       prevPad=now; } else prevPad={};

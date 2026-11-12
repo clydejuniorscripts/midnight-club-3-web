@@ -30,6 +30,8 @@ CSP = (
     "form-action 'self'; "
     "frame-ancestors 'none'; "
     "object-src 'none'; "
+    # the game, started behind the page once the player has a username (index.html preloadGame)
+    "frame-src https://game.dubedition.xyz http://localhost:8099 http://127.0.0.1:8099; "
     "img-src 'self' data: https://cdnjs.cloudflare.com; "
     "font-src 'self' https://fonts.gstatic.com; "
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
@@ -43,7 +45,15 @@ SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "X-Frame-Options": "DENY",
-    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), browsing-topics=()",
+    # the game frame needs the microphone (voice chat), gamepads and full screen; nothing else does
+    "Permissions-Policy": 'camera=(), geolocation=(), browsing-topics=(), '
+                          'microphone=(self "https://game.dubedition.xyz" "http://localhost:8099"), '
+                          'gamepad=(self "https://game.dubedition.xyz" "http://localhost:8099"), '
+                          'fullscreen=(self "https://game.dubedition.xyz" "http://localhost:8099")',
+    # Cross-origin isolated (credentialless: the fonts/CDN keep working) so the game -- which needs
+    # SharedArrayBuffer -- can run in a frame of this page and start before Play Online is pressed.
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "Cross-Origin-Embedder-Policy": "credentialless",
     "Content-Security-Policy": CSP,
 }
 
