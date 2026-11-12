@@ -117,6 +117,8 @@
   .btn.sm{font-size:9.5px;padding:7px 11px}
   .btn.kofi{color:#ffa5a2}.btn.crypto{color:var(--gold)}.btn.discord{color:#c3c9ff}
   .btn:disabled{opacity:.45;cursor:not-allowed}
+  .howto-online{margin:18px 0 8px;font-size:17px}
+  .ctable.online-keys td:first-child{white-space:nowrap}
   .btn.needname{opacity:.45;cursor:not-allowed;filter:grayscale(.6)}
   kbd,.kbtn{font:bold 11.5px var(--body);color:#fff;background:linear-gradient(#3a3a3a,#1a1a1a);border:1px solid #5a5a5a;border-bottom-color:#000;border-right-color:#000;padding:2px 8px}
 
@@ -896,15 +898,33 @@
             <tr data-row="2"><td><span class="num">2</span></td><td>Brake / reverse</td><td data-col="kb"><kbd data-k="brake">S</kbd></td><td data-col="xb"><span class="bchip">LT</span></td><td data-col="ps"><span class="bchip ps">L2</span></td></tr>
             <tr data-row="3"><td><span class="num">3</span></td><td>Steer</td><td data-col="kb"><kbd data-k="left">A</kbd> <kbd data-k="right">D</kbd></td><td data-col="xb"><span class="bchip">Left stick</span></td><td data-col="ps"><span class="bchip ps">Left stick</span></td></tr>
             <tr data-row="4"><td><span class="num">4</span></td><td>Handbrake</td><td data-col="kb"><kbd data-k="hand">Space</kbd></td><td data-col="xb"><span class="bchip">A</span></td><td data-col="ps"><span class="bchip ps">✕</span></td></tr>
-            <tr data-row="5"><td><span class="num">5</span></td><td>Camera view</td><td data-col="kb"><kbd data-k="cam">V</kbd></td><td data-col="xb"><span class="bchip">Y</span></td><td data-col="ps"><span class="bchip ps">△</span></td></tr>
-            <tr data-row="6"><td><span class="num">6</span></td><td>Radio (← →) · menus (↑ ↓)</td><td data-col="kb"><kbd>Arrows</kbd> <kbd data-k="radio">R</kbd></td><td data-col="xb"><span class="bchip">D-pad</span></td><td data-col="ps"><span class="bchip ps">D-pad</span></td></tr>
+            <tr data-row="5"><td><span class="num">5</span></td><td>Camera view</td><td data-col="kb"><kbd data-k="cam">V</kbd></td><td data-col="xb"><span class="bchip">RB</span></td><td data-col="ps"><span class="bchip ps">R1</span></td></tr>
+            <tr data-row="6"><td><span class="num">6</span></td><td>Music track (← →) · menus (↑ ↓)</td><td data-col="kb"><kbd>Arrows</kbd> <kbd data-k="radioPrev">,</kbd> <kbd data-k="radioNext">.</kbd></td><td data-col="xb"><span class="bchip">D-pad</span></td><td data-col="ps"><span class="bchip ps">D-pad</span></td></tr>
             <tr data-row="7"><td><span class="num">7</span></td><td>Look around</td><td data-col="kb"><span class="na">—</span></td><td data-col="xb"><span class="bchip">Right stick</span></td><td data-col="ps"><span class="bchip ps">Right stick</span></td></tr>
             <tr data-row="8"><td><span class="num">8</span></td><td>Select / confirm · start</td><td data-col="kb"><kbd data-k="accept">Enter</kbd></td><td data-col="xb"><span class="bchip">A</span></td><td data-col="ps"><span class="bchip ps">✕</span></td></tr>
             <tr data-row="9"><td><span class="num">9</span></td><td>Pause</td><td data-col="kb"><kbd data-k="pause">P</kbd></td><td data-col="xb"><span class="bchip">Start</span></td><td data-col="ps"><span class="bchip ps">Options</span></td></tr>
             <tr data-row="10"><td><span class="num">10</span></td><td>Back</td><td data-col="kb"><kbd data-k="back">Backspace</kbd></td><td data-col="xb"><span class="bchip">Back</span></td><td data-col="ps"><span class="bchip ps">Share</span></td></tr>
+            <tr data-row="11"><td><span class="num">11</span></td><td><b>Nitro</b></td><td data-col="kb"><kbd data-k="nitro">L-Shift</kbd></td><td data-col="xb"><span class="bchip">X</span></td><td data-col="ps"><span class="bchip ps">□</span></td></tr>
+            <tr data-row="12"><td><span class="num">12</span></td><td>Look back</td><td data-col="kb"><kbd data-k="look">C</kbd></td><td data-col="xb"><span class="bchip">Y</span></td><td data-col="ps"><span class="bchip ps">△</span></td></tr>
+            <tr data-row="13"><td><span class="num">13</span></td><td>Weight transfer</td><td data-col="kb"><kbd data-k="weight">Q</kbd></td><td data-col="xb"><span class="bchip">B</span></td><td data-col="ps"><span class="bchip ps">○</span></td></tr>
+            <tr data-row="14"><td><span class="num">14</span></td><td>Headlights</td><td data-col="kb"><kbd data-k="headlight">H</kbd></td><td data-col="xb"><span class="bchip">LB</span></td><td data-col="ps"><span class="bchip ps">L1</span></td></tr>
+            <tr data-row="15"><td><span class="num">15</span></td><td>Overhead map</td><td data-col="kb"><kbd data-k="map">Z</kbd></td><td data-col="xb"><span class="bchip">D-pad ↑</span></td><td data-col="ps"><span class="bchip ps">D-pad ↑</span></td></tr>
+            <tr data-row="16"><td><span class="num">16</span></td><td>Hydraulics</td><td data-col="kb"><kbd data-k="hydro">X</kbd></td><td data-col="xb"><span class="bchip">D-pad ↓</span></td><td data-col="ps"><span class="bchip ps">D-pad ↓</span></td></tr>
+            <tr data-row="17"><td><span class="num">17</span></td><td>Zone / Roar / Agro</td><td data-col="kb"><kbd data-k="zone">Caps Lock</kbd></td><td data-col="xb"><span class="bchip">Click left stick</span></td><td data-col="ps"><span class="bchip ps">L3</span></td></tr>
           </tbody>
         </table>
-        <p class="fine">Also mapped: <kbd data-k="bbtn">C</kbd> look behind (B / ○) · <kbd data-k="xbtn">Caps Lock</kbd> special (X / □) · <kbd data-k="rb">E</kbd> horn (RB / R1) · <kbd data-k="lb">Q</kbd> radio wheel (LB / L1) · <kbd data-k="radioPrev">,</kbd>/<kbd data-k="radioNext">.</kbd> change station · <kbd data-k="headlight">H</kbd> headlights. Change any key in Settings › Controls.</p>
+        <p class="fine">The keyboard follows GTA V's layout (Esc pauses too). Change any key in Settings › Controls.</p>
+        <h3 class="howto-online">Playing online</h3>
+        <table class="ctable online-keys">
+          <thead><tr><th>Key</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><kbd>M</kbd></td><td>Map and players: see everyone in the city, <b>join a friend</b> (jump to them), meet-ups, crews, voice channel, lobbies</td></tr>
+            <tr><td><kbd>T</kbd> or <kbd>Enter</kbd></td><td>Chat. <kbd>Enter</kbd> sends, <kbd>Esc</kbd> closes, <kbd>Tab</kbd> switches channel (everyone, crew, nearby)</td></tr>
+            <tr><td><kbd>1</kbd> – <kbd>8</kbd></td><td>Quick chat messages (change them in the M panel)</td></tr>
+            <tr><td><kbd>N</kbd> (hold)</td><td>Push to talk on your voice channel</td></tr>
+            <tr><td><kbd>F9</kbd></td><td>Something went wrong? Sends a problem report to us, then tell us about it in #bug-reports on Discord</td></tr>
+          </tbody>
+        </table>
         <p class="fine" id="kbnote" hidden>You've changed some keys in Settings › Controls. The table shows your keys; the picture shows the defaults.</p>
         <div class="tryit" id="tryit"><b>Try it:</b> press any key or controller button and its number lights up green. Nothing is sent to the game from this screen.</div>
       </div>
@@ -1065,8 +1085,9 @@
 
   // ---------- per-player settings, saved in this browser ----------
   const LS={get(k,d){let v={};try{v=JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){}return Object.assign({},d,v)},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-  const DEFKEYS={accel:'KeyW',brake:'KeyS',left:'KeyA',right:'KeyD',hand:'Space',cam:'KeyV',radio:'KeyR',pause:'KeyP',back:'Backspace',bbtn:'KeyC',lb:'KeyQ',rb:'KeyE',xbtn:'CapsLock',accept:'Enter',headlight:'KeyH',radioNext:'Period',radioPrev:'Comma'};
-  let KEYS=Object.assign({},DEFKEYS,LS.get('mc3.keys',{}));  // merge: keep saved binds, fill any new actions with defaults
+  const DEFKEYS={accel:'KeyW',brake:'KeyS',left:'KeyA',right:'KeyD',hand:'Space',accept:'Enter',nitro:'ShiftLeft',look:'KeyC',cam:'KeyV',headlight:'KeyH',zone:'CapsLock',map:'KeyZ',radioNext:'Period',radioPrev:'Comma',hydro:'KeyX',weight:'KeyQ',pause:'KeyP',back:'Backspace'};
+  // (the game page's own DEFKEYS, web/index.html: same names, so ?KEYS= rebinds reach it)
+  let KEYS=Object.assign({},DEFKEYS,LS.get('mc3.keys',{})); Object.keys(KEYS).forEach(a=>{ if(!(a in DEFKEYS)) delete KEYS[a]; });  // merge: keep saved binds, fill any new actions with defaults
   const PREF=LS.get('mc3.prefs',{labels:'xb'});
   // the game's own defaults (nv2a_gl.c, apu_xaudio2.c, bink_native.c): only changed values go on the game's URL
   const GDEF={scale:'1',fill:'1',fxaa:true,sharp:50,audio:true,vol:100,mvol:100,movies:'all',texmerge:'1',cubo:'0',log:false,relay:'',room:'',netlink:false};
@@ -1224,7 +1245,7 @@
     } else if(e.code==='Escape'&&!typing){ e.preventDefault(); back(); }
   });
   addEventListener('keyup',e=>{ keys[e.code]=false; }); const d=c=>keys[c]?1:0;
-  function kb(){ const k=a=>d(KEYS[a]); return{ rt:k('accel'),lt:k('brake'),lx:k('right')-k('left'),a:(k('hand')||k('accept'))?1:0,y:k('cam'),b:k('bbtn'),x:k('xbtn'),lb:k('lb'),rb:k('rb'),ls:k('headlight'),up:d('ArrowUp'),down:d('ArrowDown'),left:(d('ArrowLeft')||k('radioPrev'))?1:0,right:(d('ArrowRight')||k('radio')||k('radioNext'))?1:0,start:k('pause'),back:k('back') }; }
+  function kb(){ const k=a=>d(KEYS[a]); return{ rt:k('accel'),lt:k('brake'),lx:k('right')-k('left'),a:(k('hand')||k('accept'))?1:0,y:k('cam'),b:d('KeyC'),x:d('CapsLock'),lb:d('KeyQ'),rb:d('KeyE'),ls:k('headlight'),cam:k('cam'),nitro:k('nitro'),look:k('look'),weight:k('weight'),lights:k('headlight'),map:k('map'),hydro:k('hydro'),zone:k('zone'),up:d('ArrowUp'),down:d('ArrowDown'),left:(d('ArrowLeft')||k('radioPrev'))?1:0,right:(d('ArrowRight')||k('radio')||k('radioNext'))?1:0,start:k('pause'),back:k('back') }; }
   function gp(){ const g=(navigator.getGamepads?[...navigator.getGamepads()]:[]).find(x=>x); if(!g)return null; const b=i=>g.buttons[i]&&g.buttons[i].pressed?1:0,v=i=>g.buttons[i]?g.buttons[i].value:0;
     return{ lx:g.axes[0]||0,ly:g.axes[1]||0,rx:g.axes[2]||0,ry:g.axes[3]||0,lt:v(6),rt:v(7),a:b(0),b:b(1),x:b(2),y:b(3),lb:b(4),rb:b(5),back:b(8),start:b(9),ls:b(10),rs:b(11),up:b(12),down:b(13),left:b(14),right:b(15) }; }
 
@@ -1371,7 +1392,7 @@
   $('tb-now').onclick=e=>{ e.preventDefault(); goto('play'); const c=$('ohero'); if(c) c.scrollIntoView({block:'start',behavior:'smooth'}); };
 
   const savePref=()=>LS.set('mc3.prefs',PREF);
-  const KEYLABEL={accel:'Accelerate',brake:'Brake / reverse',left:'Steer left',right:'Steer right',hand:'Handbrake',accept:'Accept / start',cam:'Camera view',bbtn:'Look behind',xbtn:'Special',rb:'Horn',lb:'Radio wheel',radio:'Radio',radioNext:'Next station',radioPrev:'Prev station',headlight:'Headlights',pause:'Pause',back:'Back'};
+  const KEYLABEL={accel:'Accelerate',brake:'Brake / reverse',left:'Steer left',right:'Steer right',hand:'Handbrake',nitro:'Nitro',accept:'Accept / start',cam:'Camera view',look:'Look back',weight:'Weight transfer',headlight:'Headlights',map:'Overhead map',hydro:'Hydraulics',zone:'Zone / Roar / Agro',radioNext:'Next music track',radioPrev:'Last music track',pause:'Pause',back:'Back'};
   const keyName=c=>({Space:'Space',Backspace:'Backspace',Enter:'Enter',Tab:'Tab',CapsLock:'Caps Lock',Period:'.',Comma:',',ShiftLeft:'L-Shift',ShiftRight:'R-Shift',ControlLeft:'L-Ctrl',ControlRight:'R-Ctrl',AltLeft:'L-Alt',AltRight:'R-Alt',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→'})[c]||String(c).replace(/^(Key|Digit|Numpad)/,'');
   function setKey(a,c){ const other=Object.keys(KEYS).find(k=>k!==a&&KEYS[k]===c); if(other) KEYS[other]=KEYS[a]; KEYS[a]=c; LS.set('mc3.keys',KEYS); drawLegend(); }
   function drawKeys(){ const el=$('keylist'); el.innerHTML=''; Object.keys(KEYLABEL).forEach(a=>{ const r=document.createElement('div'); r.className='krow2'; const l=document.createElement('span'); l.textContent=KEYLABEL[a];
@@ -1386,14 +1407,15 @@
   function detectText(){ const g=(navigator.getGamepads?[...navigator.getGamepads()]:[]).find(x=>x), el=$('detect');
     if(g){ el.classList.add('ok'); el.textContent='Controller detected: '+(g.id.replace(/\(.*?\)/g,'').trim()||'gamepad').slice(0,60); }
     else { el.classList.remove('ok'); el.textContent='No controller detected. Plug one in and press any button.'; } }
-  const ROWS=[[1,s=>s.rt>.3],[2,s=>s.lt>.3],[3,s=>Math.abs(s.lx||0)>.3],[4,s=>s.a],[5,s=>s.y],[6,s=>s.up||s.down||s.left||s.right],
-    [7,s=>Math.abs(s.rx||0)>.3||Math.abs(s.ry||0)>.3],[8,s=>s.sel],[9,s=>s.start],[10,s=>s.back]];
+  const ROWS=[[1,s=>s.rt>.3],[2,s=>s.lt>.3],[3,s=>Math.abs(s.lx||0)>.3],[4,s=>s.a],[5,s=>s.cam],[6,s=>s.up||s.down||s.left||s.right],
+    [7,s=>Math.abs(s.rx||0)>.3||Math.abs(s.ry||0)>.3],[8,s=>s.sel],[9,s=>s.start],[10,s=>s.back],
+    [11,s=>s.nitro],[12,s=>s.look],[13,s=>s.weight],[14,s=>s.lights],[15,s=>s.map],[16,s=>s.hydro],[17,s=>s.zone]];
   let padSeen=false;
   (function testLoop(){ if($('pn-howto').classList.contains('on')){
       const g=gp(), t=$('ctable');
       if(g&&!padSeen&&(['a','b','x','y','start','back','up','down','left','right'].some(k=>g[k])||g.rt>.5||g.lt>.5||Math.abs(g.lx)>.5)){ padSeen=true; setDev(PREF.labels==='ps'?'ps':'xb'); detectText(); }
       const dv=t.dataset.dev; let s;
-      if(dv==='kb'){ s=kb(); s.sel=d('Enter'); } else { s=Object.assign({},g||{}); s.sel=s.rt>.3; }
+      if(dv==='kb'){ s=kb(); s.sel=d('Enter'); } else { s=Object.assign({},g||{}); s.sel=s.rt>.3; s.cam=s.rb; s.nitro=s.x; s.look=s.y; s.weight=s.b; s.lights=s.lb; s.map=s.up; s.hydro=s.down; s.zone=s.ls; }
       ROWS.forEach(([n,f])=>{ const on=!!f(s); document.querySelectorAll('#pn-howto [data-row="'+n+'"]').forEach(el=>el.classList.toggle('live',on)); });
     }
     requestAnimationFrame(testLoop); })();
