@@ -10,43 +10,30 @@ menu, controls help, settings, support and credits — in a single `index.html`.
 
 ## How it works
 
-- **Front-end** — a single `index.html` (2000s Midnight Club look), gated by login.
+- **Front-end** — a single `index.html` (2000s Midnight Club look). Open to everyone,
+  no login.
 - **Play** — opens the browser build's own page (`web/serve.py` from the port, on
   port 8099) in a new tab. It needs its own top-level tab: cross-origin isolation for
   its threads, and a 4 GB memory reservation.
 - **Settings › Game** — passed to the game as `?NAME=value` on its URL (resolution,
   4:3/16:9, FXAA and sharpening, sound and volumes, skip intros, custom keys).
-- **Local only for now** — Play works only when the site is opened on this computer.
-- **Coming-soon page** — visitors through the Cloudflare tunnel (play.dubedition.xyz)
-  get `coming_soon.html` instead of the site; this computer (127.0.0.1) gets the full
-  site. Set `MC3_PUBLIC_FULL=1` before starting `server.py` to serve the full site publicly.
-- **Password entry** — the coming-soon page has a password box. The right password sets
-  a 30-day cookie (shared across dubedition.xyz, www. and play.) that opens the full
-  site. The password is the one line in `site-password.txt` (git-ignored; or set
-  `MC3_ENTER_PASS`). It's re-read on every request: edit the file to change it, and
-  everyone who entered the old one is signed out. Delete the file to turn entry off.
-- **Stays online** — `keep-site-up.ps1` restarts `server.py` and the tunnel whenever
-  either stops (checked every 30 s; log in `site-watchdog.log`). "MC3 site.vbs" in the
-  Windows Startup folder starts it hidden at logon; delete that file to stop autostart.
+- **Server** — `server.py` serves the site on http://127.0.0.1:8088 with security
+  headers on every response. It only listens on this computer; to put it online, run
+  it behind your own reverse proxy or tunnel (for example a Cloudflare Tunnel).
 
 ## Run it
 
 ```
 python -m venv venv
-venv\Scripts\activate
+venv\Scriptsctivate
 pip install aiohttp
 python server.py
 ```
 
 Then open http://127.0.0.1:8088. Start the game's server (see the port's `STATUS.md`)
-before pressing Play. Expose the site publicly (optional) with a Cloudflare tunnel —
-see `tunnel-config.yml`.
+before pressing Play.
 
-## Before you go public
-
-- **Set a login**: `MC3_AUTH_USER` / `MC3_AUTH_PASS` in the environment before
-  starting `server.py` — the built-in values are placeholders.
-- Keep the game out of the repo (the `.gitignore` already blocks `*.iso` / game data).
+Keep the game out of the repo (the `.gitignore` already blocks `*.iso` / game data).
 
 ## Credits
 

@@ -3,7 +3,7 @@ mc3-browser — serves the Midnight Club 3: DUB Edition site (index.html).
 
 The game itself no longer runs here: Play opens the in-browser (WebAssembly) build,
 which each player runs in their own tab, served by the port's own server on port 8099.
-Localhost only; expose online with the Cloudflare tunnel (tunnel-config.yml).
+Localhost only; to put it online, run it behind your own reverse proxy or tunnel.
 
 Open to everyone — no login and no password. Every visitor gets the full site; Play
 still runs only on localhost / the hosted build (the Play screen handles that client-side).
